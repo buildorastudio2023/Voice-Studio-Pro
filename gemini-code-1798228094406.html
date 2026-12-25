@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Voice Studio — Modificateur de voix professionnel en temps réel</title>
+  <style>
+    :root {
+      --bg-app: #0f1115;
+      --bg-sidebar: #14171d;
+      --bg-panel: #181c24;
+      --bg-card: #1d222c;
+      --bg-card-hover: #242a37;
+      --border: #2a3140;
+      --border-strong: #3a4356;
+      --text: #e6ebf5;
+      --text-muted: #8f9bb3;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --accent-soft: rgba(59, 130, 246, 0.14);
+      --danger: #ef4444;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --radius: 10px;
+      --radius-sm: 6px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; background: var(--bg-app); color: var(--text); font-family: var(--font); font-size: 14px; overflow: hidden; }
+
+    /* Layout global type logiciel Windows */
+    .app { display: grid; grid-template-columns: 240px 1fr 330px; grid-template-rows: 58px 1fr 30px; height: 100vh; }
+
+    /* Barre supérieure */
+    .topbar {
+      grid-column: 1 / -1;
+      background: var(--bg-sidebar);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+      gap: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px; letter-spacing: 0.2px; }
+    .brand-icon {
+      width: 30px; height: 30px; border-radius: 7px;
+      background: linear-gradient(135deg, #2563eb, #06b6d4);
+      display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 14px;
+    }
+    .topbar-controls { display: flex; align-items: center; gap: 10px; }
+    .status-pill {
+      display: flex; align-items: center; gap: 7px;
+      padding: 5px 11px; border-radius: 999px;
+      background: var(--bg-card); border: 1px solid var(--border);
+      font-size: 12px; color: var(--text-muted);
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #525c70; transition: 0.2s; }
+    .dot.active { background: var(--success); box-shadow: 0 0 8px rgba(34, 197, 94, 0.7); }
+    .dot.bypass { background: var(--warning); box-shadow: 0 0 8px rgba(245, 158, 11, 0.6); }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      padding: 7px 14px; border-radius: var(--radius-sm); border: 1px solid var(--border);
+      background: var(--bg-card); color: var(--text); font-size: 13px; font-weight: 500;
+      cursor: pointer; transition: 0.15s; user-select: none;
+    }
+    .btn:hover { background: var(--bg-card-hover); border-color: var(--border-strong); }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-danger { background: rgba(239, 68, 68, 0.16); border-color: rgba(239, 68, 68, 0.45); color: #fca5a5; }
+    .btn-danger:hover { background: rgba(239, 68, 68, 0.28); }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+    .btn.is-active { background: var(--warning); border-color: var(--warning); color: #111; font-weight: 600; }
+
+    /* Navigation latérale */
+    .sidebar {
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      display: flex; flex-direction: column; padding: 14px 10px; gap: 6px; overflow-y: auto;
+    }
+    .nav-section { font-size: 11px; text-transform: uppercase; letter-spacing: 0.7px; color: var(--text-muted); padding: 10px 10px 4px; font-weight: 600; }
+    .nav-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 8px 11px; border-radius: var(--radius-sm);
+      color: var(--text-muted); cursor: pointer; transition: 0.15s; font-size: 13px;
+    }
+    .nav-item:hover { background: var(--bg-card); color: var(--text); }
+    .nav-item.active { background: var(--accent-soft); color: #93c5fd; font-weight: 600; }
+    .nav-item .badge { font-size: 11px; background: var(--bg-app); padding: 1px 6px; border-radius: 99px; color: var(--text-muted); }
+
+    /* Zone centrale */
+    .main { background: var(--bg-app); padding: 18px 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; }
+    .main-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .main-title h1 { font-size: 18px; font-weight: 600; }
+    .main-title p { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+    .search-box {
+      display: flex; align-items: center; background: var(--bg-panel);
+      border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0 10px; width: 260px;
+    }
+    .search-box input {
+      width: 100%; background: transparent; border: none; color: var(--text);
+      padding: 7px 6px; font-size: 13px; outline: none;
+    }
+
+    /* Grille de profils vocaux */
+    .voice-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 10px; }
+    .voice-card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 12px; cursor: pointer;
+      display: flex; flex-direction: column; gap: 8px; transition: 0.15s; position: relative;
+    }
+    .voice-card:hover { background: var(--bg-card-hover); border-color: var(--border-strong); transform: translateY(-1px); }
+    .voice-card.selected { border-color: var(--accent); background: rgba(59, 130, 246, 0.08); box-shadow: inset 0 0 0 1px var(--accent); }
+    .vc-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; }
+    .vc-name { font-weight: 600; font-size: 13px; line-height: 1.3; }
+    .vc-cat { font-size: 11px; color: var(--text-muted); }
+    .vc-desc { font-size: 11.5px; color: var(--text-muted); line-height: 1.35; }
+    .vc-actions { display: flex; align-items: center; justify-content: space-between; margin-top: auto; padding-top: 4px; }
+    .icon-btn {
+      background: transparent; border: none; color: var(--text-muted);
+      cursor: pointer; font-size: 14px; padding: 2px 4px; border-radius: 4px;
+    }
+    .icon-btn:hover { background: rgba(255,255,255,0.08); color: var(--text); }
+    .icon-btn.fav { color: #f59e0b; }
+
+    /* Visualiseur audio */
+    .visualizer-card {
+      background: var(--bg-panel); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 10px 12px; display: flex; flex-direction: column; gap: 6px;
+    }
+    .vis-header { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--text-muted); }
+    #waveformCanvas { width: 100%; height: 64px; display: block; background: #0b0d11; border-radius: 6px; }
+
+    /* Panneau droit (Réglages DSP) */
+    .inspector {
+      background: var(--bg-panel); border-left: 1px solid var(--border);
+      padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 16px;
+    }
+    .panel-block { display: flex; flex-direction: column; gap: 10px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+    .panel-block:last-child { border-bottom: none; }
+    .panel-title { font-size: 12px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--text-muted); font-weight: 600; display: flex; justify-content: space-between; align-items: center; }
+
+    .select-group { display: flex; flex-direction: column; gap: 4px; }
+    .select-group label { font-size: 12px; color: var(--text-muted); }
+    select, input[type="text"] {
+      width: 100%; background: var(--bg-card); color: var(--text);
+      border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 7px 9px; font-size: 12.5px; outline: none;
+    }
+    select:focus, input[type="text"]:focus { border-color: var(--accent); }
+
+    .slider-row { display: flex; flex-direction: column; gap: 4px; }
+    .slider-label { display: flex; justify-content: space-between; font-size: 12px; }
+    .slider-label span:last-child { color: #93c5fd; font-variant-numeric: tabular-nums; font-weight: 500; }
+    input[type="range"] {
+      -webkit-appearance: none; appearance: none; width: 100%; height: 5px;
+      border-radius: 99px; background: #2c3445; outline: none; cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none; width: 14px; height: 14px;
+      border-radius: 50%; background: var(--accent); border: 2px solid #fff; cursor: pointer;
+    }
+
+    /* Section appels vidéo */
+    .info-card {
+      background: var(--bg-panel); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 16px; display: flex; flex-direction: column; gap: 10px; line-height: 1.5;
+    }
+    .info-card h2 { font-size: 15px; font-weight: 600; color: var(--text); }
+    .info-card p, .info-card li { font-size: 13px; color: var(--text-muted); }
+    .info-card ol, .info-card ul { padding-left: 20px; display: flex; flex-direction: column; gap: 5px; }
+    .code-tag {
+      background: #0d1016; border: 1px solid var(--border); border-radius: 4px;
+      padding: 1px 6px; font-family: Consolas, monospace; font-size: 12px; color: #93c5fd;
+    }
+
+    /* Barre d'état inférieure */
+    .statusbar {
+      grid-column: 1 / -1; background: var(--bg-sidebar); border-top: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 14px; font-size: 11.5px; color: var(--text-muted);
+    }
+
+    .hidden { display: none !important; }
+    @media (max-width: 1100px) {
+      .app { grid-template-columns: 200px 1fr 290px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Barre supérieure -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">V</div>
+        <span>Voice Studio Pro</span>
+      </div>
+      <div class="topbar-controls">
+        <div class="status-pill">
+          <span id="statusDot" class="dot"></span>
+          <span id="statusText">Inactif</span>
+        </div>
+        <div class="status-pill">
+          Filtre : <strong id="activeVoiceBadge" style="color:var(--text)">Voix naturelle</strong>
+        </div>
+        <button id="btnBypass" class="btn btn-sm" title="Couper rapidement le traitement (Bypass)">Bypass</button>
+        <button id="btnMonitor" class="btn btn-sm" title="Activer/désactiver le retour casque">Écoute : ON</button>
+        <button id="btnToggleEngine" class="btn btn-primary">▶ Démarrer</button>
+      </div>
+    </header>
+
+    <!-- Navigation latérale -->
+    <aside class="sidebar">
+      <div class="nav-section">Bibliothèque</div>
+      <div class="nav-item active" data-view="library" data-cat="all"><span>Toutes les voix</span><span class="badge" id="countAll">0</span></div>
+      <div class="nav-item" data-view="library" data-cat="favorites"><span>Favoris</span><span class="badge" id="countFav">0</span></div>
+      <div class="nav-item" data-view="library" data-cat="Humaines"><span>Voix humaines</span><span class="badge" id="countHum">0</span></div>
+      <div class="nav-item" data-view="library" data-cat="Amusantes"><span>Voix amusantes</span><span class="badge" id="countAmu">0</span></div>
+      <div class="nav-item" data-view="library" data-cat="Professionnelles"><span>Voix professionnelles</span><span class="badge" id="countPro">0</span></div>
+      <div class="nav-item" data-view="library" data-cat="Effets spéciaux"><span>Effets spéciaux</span><span class="badge" id="countFx">0</span></div>
+      <div class="nav-item" data-view="library" data-cat="Personnalisées"><span>Mes profils</span><span class="badge" id="countCustom">0</span></div>
+
+      <div class="nav-section">Intégration</div>
+      <div class="nav-item" data-view="calls"><span>Appels vidéo & Micro virtuel</span></div>
+    </aside>
+
+    <!-- Zone principale -->
+    <main class="main">
+      <!-- Visualiseur permanent -->
+      <div class="visualizer-card">
+        <div class="vis-header">
+          <span>Moniteur de signal traité en temps réel</span>
+          <span id="latencyInfo">Web Audio API • AudioWorklet DSP</span>
+        </div>
+        <canvas id="waveformCanvas" width="900" height="64"></canvas>
+      </div>
+
+      <!-- Vue Bibliothèque -->
+      <section id="viewLibrary" style="display:flex; flex-direction:column; gap:14px;">
+        <div class="main-header">
+          <div class="main-title">
+            <h1 id="categoryHeading">Bibliothèque de voix</h1>
+            <p>Cliquez sur une carte pour appliquer la transformation instantanément sans coupure.</p>
+          </div>
+          <div class="search-box">
+            <input type="text" id="searchInput" placeholder="Rechercher une voix ou catégorie..." />
+          </div>
+        </div>
+        <div id="voiceGrid" class="voice-grid"></div>
+      </section>
+
+      <!-- Vue Appels vidéo & Micro virtuel -->
+      <section id="viewCalls" class="hidden" style="display:flex; flex-direction:column; gap:14px;">
+        <div class="main-header">
+          <div class="main-title">
+            <h1>Compatibilité Discord, Zoom, Google Meet & WhatsApp Web</h1>
+            <p>Architecture de routage du signal traité vers un appel vidéo sans couper le son de la conversation.</p>
+          </div>
+        </div>
+
+        <div class="info-card">
+          <h2>1. Mode microphone virtuel (Recommandé pour Discord, Zoom, Meet, WhatsApp)</h2>
+          <p><strong>Précision technique :</strong> Par sécurité, une simple page HTML exécutée dans un navigateur ne peut pas créer toute seule un véritable périphérique microphone virtuel Windows. Il faut un pilote audio virtuel léger et gratuit installé sur le système :</p>
+          <ol>
+            <li>Installez <strong>VB-Cable</strong> (gratuit, sans abonnement) sur Windows.</li>
+            <li>Dans Voice Studio (panneau de droite → <em>Sortie audio</em>), sélectionnez <span class="code-tag">CABLE Input (VB-Audio Virtual Cable)</span>.</li>
+            <li>Dans <strong>Discord / Zoom / Google Meet / WhatsApp Web</strong>, sélectionnez comme microphone <span class="code-tag">CABLE Output (VB-Audio Virtual Cable)</span>.</li>
+            <li>Conservez votre casque ou vos enceintes comme périphérique de sortie dans l'application d'appel : vous entendrez vos correspondants normalement et eux n'entendront <strong>que votre voix transformée</strong>.</li>
+          </ol>
+          <div>
+            <button id="btnRefreshDevicesCalls" class="btn btn-sm">Rafraîchir la liste des périphériques audio</button>
+          </div>
+        </div>
+
+        <div class="info-card">
+          <h2>2. Mode navigateur (Piste MediaStream traitée)</h2>
+          <p>Le moteur expose en permanence un flux <span class="code-tag">window.voiceStudioOutputStream</span> (via <span class="code-tag">MediaStreamAudioDestinationNode</span>). Ce flux contient exclusivement l'audio traité par le DSP et peut être injecté directement dans toute application WebRTC compatible (appel intégré dans le même onglet).</p>
+          <p><strong>Restrictions des navigateurs :</strong> Pour des raisons de confidentialité et d'isolation (Same-Origin Policy), Chrome et Edge interdisent à un onglet d'écraser le microphone d'un autre onglet (ex. Google Meet ouvert séparément). C'est pourquoi le <strong>mode microphone virtuel (VB-Cable)</strong> est indispensable pour modifier votre voix sur des sites tiers.</p>
+        </div>
+      </section>
+    </main>
+
+    <!-- Panneau droit : Réglages DSP en direct -->
+    <aside class="inspector">
+      <div class="panel-block">
+        <div class="panel-title">Périphériques audio</div>
+        <div class="select-group">
+          <label for="micSelect">Microphone d'entrée</label>
+          <select id="micSelect"><option value="">Par défaut</option></select>
+        </div>
+        <div class="select-group">
+          <label for="outSelect">Sortie audio (Casque ou VB-Cable)</label>
+          <select id="outSelect"><option value="">Par défaut</option></select>
+        </div>
+      </div>
+
+      <div class="panel-block">
+        <div class="panel-title">
+          <span>Paramètres temps réel</span>
+          <button id="btnResetParams" class="btn btn-sm">Réinitialiser</button>
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-label"><span>Hauteur de la voix (Pitch)</span><span id="valPitch">0 st</span></div>
+          <input type="range" id="ctrlPitch" min="-16" max="16" step="0.5" value="0" />
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-label"><span>Anonymisation (Formants)</span><span id="valFormant">0 %</span></div>
+          <input type="range" id="ctrlFormant" min="-100" max="100" step="1" value="0" />
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-label"><span>Intensité de l'effet (Mix)</span><span id="valMix">100 %</span></div>
+          <input type="range" id="ctrlMix" min="0" max="100" step="1" value="100" />
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-label"><span>Grave / Aigu (Tonalité)</span><span id="valTone">0 dB</span></div>
+          <input type="range" id="ctrlTone" min="-18" max="18" step="0.5" value="0" />
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-label"><span>Distorsion / Saturation</span><span id="valDist">0 %</span></div>
+          <input type="range" id="ctrlDist" min="0" max="100" step="1" value="0" />
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-label"><span>Vitesse de modulation</span><span id="valMod">0 Hz</span></div>
+          <input type="range" id="ctrlMod" min="0" max="80" step="1" value="0" />
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-label"><span>Réverbération</span><span id="valReverb">0 %</span></div>
+          <input type="range" id="ctrlReverb" min="0" max="100" step="1" value="0" />
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-label"><span>Intensité de l'écho</span><span id="valEcho">0 %</span></div>
+          <input type="range" id="ctrlEcho" min="0" max="85" step="1" value="0" />
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-label"><span>Réduction du bruit (Seuil)</span><span id="valNoise">15 %</span></div>
+          <input type="range" id="ctrlNoise" min="0" max="100" step="1" value="15" />
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-label"><span>Volume de sortie</span><span id="valGain">100 %</span></div>
+          <input type="range" id="ctrlGain" min="0" max="200" step="1" value="100" />
+        </div>
+      </div>
+
+      <div class="panel-block">
+        <div class="panel-title">Créer un profil personnalisé</div>
+        <div class="select-group">
+          <input type="text" id="customNameInput" placeholder="Nom du profil (ex: Agent secret)" />
+        </div>
+        <button id="btnSaveCustom" class="btn btn-primary btn-sm">Enregistrer les réglages actuels</button>
+      </div>
+    </aside>
+
+    <!-- Barre d'état -->
+    <footer class="statusbar">
+      <span id="statusFooterLeft">Prêt — Cliquez sur « Démarrer » pour activer le microphone.</span>
+      <span>100 % Local • Aucune donnée envoyée sur Internet</span>
+    </footer>
+  </div>
+
+  <script>
+    /* =====================================================================
+       1. BIBLIOTHÈQUE DE 42 PROFILS VOCAUX (Transformations radicales)
+       Chaque profil modifie réellement : pitch, formant (anonymisation),
+       filtre EQ, bande passante, distorsion, modulation, réverb et écho.
+       ===================================================================== */
+    const DEFAULT_VOICES = [
+      // Voix humaines (10)
+      { id: 'natural', name: 'Voix naturelle', cat: 'Humaines', desc: 'Bypass léger avec compression propre', pitch: 0, formant: 0, mix: 100, tone: 0, dist: 0, mod: 0, reverb: 0, echo: 0, hp: 70, lp: 16000 },
+      { id: 'homme_grave', name: 'Homme grave', cat: 'Humaines', desc: 'Basse profonde et poitrine massive', pitch: -5.5, formant: -55, mix: 100, tone: -7, dist: 8, mod: 0, reverb: 8, echo: 0, hp: 60, lp: 5200 },
+      { id: 'general_1950', name: 'Général années 1950', cat: 'Humaines', desc: 'Homme très fort, micro vintage saturé', pitch: -4, formant: -45, mix: 100, tone: 6, dist: 46, mod: 0, reverb: 12, echo: 0, hp: 420, lp: 2800 },
+      { id: 'femme_douce', name: 'Femme douce', cat: 'Humaines', desc: 'Timbre soyeux, clair et féminisé', pitch: 5.5, formant: 62, mix: 100, tone: 4, dist: 0, mod: 0, reverb: 12, echo: 0, hp: 160, lp: 11000 },
+      { id: 'femme_grave', name: 'Femme grave', cat: 'Humaines', desc: 'Voix féminine posée et veloutée', pitch: 2.5, formant: 38, mix: 100, tone: -2, dist: 0, mod: 0, reverb: 8, echo: 0, hp: 120, lp: 7500 },
+      { id: 'homme_adulte', name: 'Voix masculine adulte', cat: 'Humaines', desc: 'Identité masculine neutre et ferme', pitch: -3.5, formant: -38, mix: 100, tone: -4, dist: 5, mod: 0, reverb: 5, echo: 0, hp: 80, lp: 6500 },
+      { id: 'femme_adulte', name: 'Voix féminine adulte', cat: 'Humaines', desc: 'Timbre adulte brillant et distinct', pitch: 4.5, formant: 50, mix: 100, tone: 3, dist: 0, mod: 0, reverb: 6, echo: 0, hp: 150, lp: 10000 },
+      { id: 'enfant', name: 'Voix enfantine stylisée', cat: 'Humaines', desc: 'Hauteur élevée et formants réduits', pitch: 8.5, formant: 85, mix: 100, tone: 6, dist: 0, mod: 0, reverb: 5, echo: 0, hp: 220, lp: 12000 },
+      { id: 'agee', name: 'Voix âgée', cat: 'Humaines', desc: 'Tremblement naturel et grain sec', pitch: -2, formant: -22, mix: 100, tone: -3, dist: 14, mod: 6, reverb: 10, echo: 0, hp: 180, lp: 3800 },
+      { id: 'robot_humain', name: 'Voix robotique humaine', cat: 'Humaines', desc: 'Cyborg intelligible à modulation fine', pitch: -1.5, formant: -30, mix: 100, tone: 2, dist: 18, mod: 32, reverb: 15, echo: 12, hp: 180, lp: 5500 },
+
+      // Voix amusantes (11)
+      { id: 'chipmunk', name: 'Chipmunk', cat: 'Amusantes', desc: 'Ultra-aigu façon écureuil accéléré', pitch: 12.5, formant: 95, mix: 100, tone: 8, dist: 0, mod: 0, reverb: 5, echo: 0, hp: 300, lp: 14000 },
+      { id: 'geant', name: 'Géant', cat: 'Amusantes', desc: 'Colosse caverneux ultra-grave', pitch: -10.5, formant: -85, mix: 100, tone: -12, dist: 16, mod: 0, reverb: 38, echo: 18, hp: 45, lp: 2600 },
+      { id: 'alien', name: 'Alien', cat: 'Amusantes', desc: 'Formants décalés et modulation spatiale', pitch: 6.5, formant: 80, mix: 100, tone: 4, dist: 12, mod: 26, reverb: 35, echo: 28, hp: 200, lp: 7500 },
+      { id: 'robot', name: 'Robot', cat: 'Amusantes', desc: 'Modulation en anneau métallique pure', pitch: -1, formant: -40, mix: 100, tone: 4, dist: 28, mod: 58, reverb: 18, echo: 10, hp: 260, lp: 4600 },
+      { id: 'monstre', name: 'Monstre', cat: 'Amusantes', desc: 'Grogne profonde et saturation brutale', pitch: -12, formant: -95, mix: 100, tone: -14, dist: 58, mod: 14, reverb: 28, echo: 14, hp: 50, lp: 2200 },
+      { id: 'demon', name: 'Démon', cat: 'Amusantes', desc: 'Voix infernale abyssale et menaçante', pitch: -14, formant: -100, mix: 100, tone: -15, dist: 65, mod: 18, reverb: 48, echo: 32, hp: 45, lp: 2500 },
+      { id: 'extraterrestre', name: 'Extraterrestre', cat: 'Amusantes', desc: 'Oscillations cosmiques méconnaissables', pitch: 8, formant: -70, mix: 100, tone: 5, dist: 20, mod: 42, reverb: 40, echo: 35, hp: 220, lp: 6800 },
+      { id: 'cartoon', name: 'Voix de dessin animé', cat: 'Amusantes', desc: 'Personnage survolté et nasillard', pitch: 9.5, formant: 88, mix: 100, tone: 9, dist: 6, mod: 0, reverb: 6, echo: 0, hp: 320, lp: 8500 },
+      { id: 'jouet', name: 'Voix de jouet', cat: 'Amusantes', desc: 'Petit haut-parleur plastique aigu', pitch: 10.5, formant: 90, mix: 100, tone: 7, dist: 22, mod: 0, reverb: 4, echo: 0, hp: 650, lp: 3800 },
+      { id: 'jeu_video', name: 'Personnage de jeu vidéo', cat: 'Amusantes', desc: 'Boss rétro 8-bit compressé', pitch: -3, formant: -50, mix: 100, tone: 4, dist: 42, mod: 22, reverb: 12, echo: 12, hp: 280, lp: 4200 },
+      { id: 'anonyme', name: 'Anonyme (Témoin protégé)', cat: 'Amusantes', desc: 'Identité totalement masquée façon TV', pitch: -7.5, formant: -80, mix: 100, tone: -8, dist: 15, mod: 0, reverb: 8, echo: 0, hp: 90, lp: 3600 },
+
+      // Voix professionnelles (9)
+      { id: 'narrateur', name: 'Narrateur documentaire', cat: 'Professionnelles', desc: 'Chaleur studio, profondeur maîtrisée', pitch: -3, formant: -32, mix: 100, tone: -5, dist: 4, mod: 0, reverb: 16, echo: 0, hp: 65, lp: 9500 },
+      { id: 'radio', name: 'Présentateur radio', cat: 'Professionnelles', desc: 'Basses FM percutantes et clarté', pitch: -2, formant: -24, mix: 100, tone: 2, dist: 8, mod: 0, reverb: 6, echo: 0, hp: 85, lp: 10500 },
+      { id: 'pub', name: 'Voix de publicité', cat: 'Professionnelles', desc: 'Dynamique, brillante et présente', pitch: -1.5, formant: -18, mix: 100, tone: 4, dist: 6, mod: 0, reverb: 8, echo: 0, hp: 95, lp: 12000 },
+      { id: 'cinema', name: 'Voix de cinéma', cat: 'Professionnelles', desc: 'Bande-annonce épique et monumentale', pitch: -6, formant: -62, mix: 100, tone: -9, dist: 12, mod: 0, reverb: 32, echo: 10, hp: 55, lp: 6200 },
+      { id: 'podcast', name: 'Voix de podcast', cat: 'Professionnelles', desc: 'Proximité broadcast sans fatigue', pitch: -1.5, formant: -16, mix: 100, tone: -2, dist: 2, mod: 0, reverb: 4, echo: 0, hp: 75, lp: 11500 },
+      { id: 'telephone', name: 'Voix téléphonique', cat: 'Professionnelles', desc: 'Bande passante GSM 300–3400 Hz', pitch: 0, formant: 12, mix: 100, tone: 2, dist: 24, mod: 0, reverb: 0, echo: 0, hp: 420, lp: 2900 },
+      { id: 'standard', name: 'Standard professionnel', cat: 'Professionnelles', desc: 'Serveur vocal neutre et compressé', pitch: 1, formant: 20, mix: 100, tone: 3, dist: 6, mod: 0, reverb: 5, echo: 0, hp: 280, lp: 3800 },
+      { id: 'talkie', name: 'Talkie-walkie tactique', cat: 'Professionnelles', desc: 'Radio militaire grésillante', pitch: -1, formant: -28, mix: 100, tone: 6, dist: 52, mod: 0, reverb: 0, echo: 0, hp: 580, lp: 2400 },
+      { id: 'megaphone', name: 'Mégaphone', cat: 'Professionnelles', desc: 'Projection forte et très saturée', pitch: 0.5, formant: 15, mix: 100, tone: 8, dist: 68, mod: 0, reverb: 18, echo: 14, hp: 520, lp: 3200 },
+
+      // Effets spéciaux (12)
+      { id: 'echo_fx', name: 'Écho massif', cat: 'Effets spéciaux', desc: 'Répétitions longues et marquées', pitch: -1, formant: -15, mix: 100, tone: 0, dist: 0, mod: 0, reverb: 22, echo: 62, hp: 100, lp: 9000 },
+      { id: 'reverb_fx', name: 'Réverbération cathédrale', cat: 'Effets spéciaux', desc: 'Espace immense et enveloppant', pitch: -1.5, formant: -20, mix: 100, tone: -2, dist: 0, mod: 0, reverb: 85, echo: 22, hp: 90, lp: 7000 },
+      { id: 'underwater', name: 'Voix sous l\'eau', cat: 'Effets spéciaux', desc: 'Filtrage passe-bas profond et ondulant', pitch: -4, formant: -45, mix: 100, tone: -14, dist: 6, mod: 4, reverb: 42, echo: 20, hp: 60, lp: 950 },
+      { id: 'metallique', name: 'Voix métallique', cat: 'Effets spéciaux', desc: 'Résonance tubulaire en anneau', pitch: 0, formant: -35, mix: 100, tone: 5, dist: 34, mod: 48, reverb: 26, echo: 18, hp: 280, lp: 5800 },
+      { id: 'tunnel', name: 'Voix dans un tunnel', cat: 'Effets spéciaux', desc: 'Réflexions métalliques et écho creux', pitch: -2, formant: -25, mix: 100, tone: -4, dist: 8, mod: 0, reverb: 68, echo: 54, hp: 150, lp: 4200 },
+      { id: 'alien_fx', name: 'Alien spectral', cat: 'Effets spéciaux', desc: 'Déconstruction vocale complète', pitch: -6, formant: 85, mix: 100, tone: 6, dist: 24, mod: 66, reverb: 45, echo: 35, hp: 180, lp: 7500 },
+      { id: 'distorsion_fx', name: 'Voix avec distorsion', cat: 'Effets spéciaux', desc: 'Saturation extrême et agressive', pitch: -3, formant: -40, mix: 100, tone: 4, dist: 88, mod: 0, reverb: 10, echo: 8, hp: 160, lp: 4800 },
+      { id: 'spatial_fx', name: 'Effet spatial', cat: 'Effets spéciaux', desc: 'Atmosphère galactique flottante', pitch: 2, formant: 40, mix: 100, tone: 3, dist: 5, mod: 16, reverb: 78, echo: 48, hp: 140, lp: 8500 },
+      { id: 'cinema_grave', name: 'Grave cinématographique', cat: 'Effets spéciaux', desc: 'Sous-basses lourdes de trailer', pitch: -9, formant: -80, mix: 100, tone: -14, dist: 22, mod: 0, reverb: 42, echo: 20, hp: 40, lp: 2800 },
+      { id: 'casque_astronaute', name: 'Casque d\'astronaute', cat: 'Effets spéciaux', desc: 'Transmission radio spatiale fermée', pitch: 1, formant: 25, mix: 100, tone: 4, dist: 26, mod: 0, reverb: 14, echo: 10, hp: 500, lp: 2600 },
+      { id: 'fantome', name: 'Voix fantomatique', cat: 'Effets spéciaux', desc: 'Éthérée, lointaine et troublante', pitch: 3.5, formant: 65, mix: 100, tone: -3, dist: 10, mod: 7, reverb: 88, echo: 58, hp: 260, lp: 4500 },
+      { id: 'cyber_dark', name: 'Cyberpunk sombre', cat: 'Effets spéciaux', desc: 'Voix masquée futuriste ultra-grave', pitch: -7, formant: -72, mix: 100, tone: -6, dist: 44, mod: 36, reverb: 24, echo: 16, hp: 110, lp: 3900 }
+    ];
+
+    /* =====================================================================
+       2. ÉTAT GLOBAL & STOCKAGE LOCAL (localStorage)
+       ===================================================================== */
+    const STORAGE_KEY = 'voice_studio_state_v2';
+    let state = {
+      voices: [...DEFAULT_VOICES],
+      customVoices: [],
+      favorites: ['general_1950', 'anonyme', 'demon', 'chipmunk'],
+      selectedVoiceId: 'anonyme',
+      currentCategory: 'all',
+      searchQuery: '',
+      bypass: false,
+      monitor: true,
+      params: { pitch: -7.5, formant: -80, mix: 100, tone: -8, dist: 15, mod: 0, reverb: 8, echo: 0, noise: 15, gain: 100, hp: 90, lp: 3600 }
+    };
+
+    function loadState() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+        if (saved) {
+          state.customVoices = Array.isArray(saved.customVoices) ? saved.customVoices : [];
+          state.favorites = Array.isArray(saved.favorites) ? saved.favorites : state.favorites;
+          state.selectedVoiceId = saved.selectedVoiceId || state.selectedVoiceId;
+          if (saved.params) state.params = { ...state.params, ...saved.params };
+        }
+      } catch (e) {}
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          customVoices: state.customVoices,
+          favorites: state.favorites,
+          selectedVoiceId: state.selectedVoiceId,
+          params: state.params
+        }));
+      } catch (e) {}
+    }
+
+    function getAllVoices() {
+      return [...DEFAULT_VOICES, ...state.customVoices];
+    }
+
+    /* =====================================================================
+       3. MOTEUR AUDIO TEMPS RÉEL (Web Audio API + AudioWorklet)
+       ===================================================================== */
+    let audioCtx = null;
+    let micStream = null;
+    let sourceNode = null;
+    let isRunning = false;
+
+    // Nœuds DSP
+    let noiseFilterHP, lpFilter, toneFilter, formantFilter1, formantFilter2;
+    let pitchNode = null;
+    let distNode, ringModGain, ringModOsc, compNode;
+    let reverbNode, reverbGain, delayNode, echoGain, echoFeedback;
+    let dryGain, wetGain, masterGain, monitorGain, mediaDest, analyser;
+    let monitorAudioEl = null;
+
+    // Code du processeur AudioWorklet (Pitch Shifter granulaire double tête)
+    const WORKLET_CODE = `
+      class PitchShifterProcessor extends AudioWorkletProcessor {
+        static get parameterDescriptors() {
+          return [{ name: 'pitchRatio', defaultValue: 1.0, minValue: 0.25, maxValue: 4.0 }];
+        }
+        constructor() {
+          super();
+          this.bufSize = 16384;
+          this.buffer = new Float32Array(this.bufSize);
+          this.writeIdx = 0;
+          this.phase = 0;
+          this.grainSize = 2048;
+        }
+        process(inputs, outputs, parameters) {
+          const input = inputs[0]?.[0];
+          const output = outputs[0]?.[0];
+          if (!input || !output) return true;
+          const ratioParam = parameters.pitchRatio;
+          const rate = 1.0 - (ratioParam.length > 1 ? ratioParam[0] : ratioParam[0]);
+          const N = this.bufSize;
+          const G = this.grainSize;
+
+          for (let i = 0; i < input.length; i++) {
+            this.buffer[this.writeIdx] = input[i];
+            const ratio = ratioParam.length > 1 ? ratioParam[i] : ratioParam[0];
+            const step = (1.0 - ratio) / G;
+
+            this.phase += step;
+            while (this.phase >= 1) this.phase -= 1;
+            while (this.phase < 0) this.phase += 1;
+
+            const p1 = this.phase;
+            const p2 = (this.phase + 0.5) % 1;
+
+            const d1 = p1 * G + 64;
+            const d2 = p2 * G + 64;
+
+            const r1 = (this.writeIdx - d1 + N) % N;
+            const r2 = (this.writeIdx - d2 + N) % N;
+
+            const i1 = r1 | 0, f1 = r1 - i1;
+            const s1 = this.buffer[i1] * (1 - f1) + this.buffer[(i1 + 1) % N] * f1;
+
+            const i2 = r2 | 0, f2 = r2 - i2;
+            const s2 = this.buffer[i2] * (1 - f2) + this.buffer[(i2 + 1) % N] * f2;
+
+            // Fenêtre triangulaire/Hanning pour éviter les craquements
+            const w1 = 0.5 - 0.5 * Math.cos(2 * Math.PI * p1);
+            const w2 = 1.0 - w1;
+
+            output[i] = s1 * w1 + s2 * w2;
+            this.writeIdx = (this.writeIdx + 1) % N;
+          }
+          return true;
+        }
+      }
+      registerProcessor('pitch-shifter', PitchShifterProcessor);
+    `;
+
+    function makeDistortionCurve(amount) {
+      const k = amount * 3.5;
+      const n = 256;
+      const curve = new Float32Array(n);
+      for (let i = 0; i < n; i++) {
+        const x = (i * 2) / n - 1;
+        curve[i] = k <= 0.1 ? x : ((3 + k) * x * 20 * (Math.PI / 180)) / (Math.PI + k * Math.abs(x));
+      }
+      return curve;
+    }
+
+    function createImpulseResponse(ctx, seconds = 2.2, decay = 2.5) {
+      const len = ctx.sampleRate * seconds;
+      const impulse = ctx.createBuffer(2, len, ctx.sampleRate);
+      for (let ch = 0; ch < 2; ch++) {
+        const data = impulse.getChannelData(ch);
+        for (let i = 0; i < len; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay);
+        }
+      }
+      return impulse;
+    }
+
+    async function startEngine() {
+      try {
+        const micId = document.getElementById('micSelect').value;
+        const constraints = {
+          audio: {
+            deviceId: micId ? { exact: micId } : undefined,
+            echoCancellation: false,
+            noiseSuppression: state.params.noise > 30,
+            autoGainControl: false
+          }
+        };
+
+        micStream = await navigator.mediaDevices.getUserMedia(constraints);
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' });
+
+        // Chargement de l'AudioWorklet depuis un Blob
+        const blob = new Blob([WORKLET_CODE], { type: 'application/javascript' });
+        const workletUrl = URL.createObjectURL(blob);
+        await audioCtx.audioWorklet.addModule(workletUrl);
+        URL.revokeObjectURL(workletUrl);
+
+        sourceNode = audioCtx.createMediaStreamSource(micStream);
+        pitchNode = new AudioWorkletNode(audioCtx, 'pitch-shifter');
+
+        // Filtres et formants (anonymisation)
+        noiseFilterHP = audioCtx.createBiquadFilter();
+        noiseFilterHP.type = 'highpass';
+
+        lpFilter = audioCtx.createBiquadFilter();
+        lpFilter.type = 'lowpass';
+
+        toneFilter = audioCtx.createBiquadFilter();
+        toneFilter.type = 'highshelf';
+        toneFilter.frequency.value = 1800;
+
+        formantFilter1 = audioCtx.createBiquadFilter();
+        formantFilter1.type = 'peaking';
+        formantFilter1.Q.value = 2.4;
+
+        formantFilter2 = audioCtx.createBiquadFilter();
+        formantFilter2.type = 'peaking';
+        formantFilter2.Q.value = 2.2;
+
+        // Distorsion & Modulation en anneau
+        distNode = audioCtx.createWaveShaper();
+        distNode.oversample = '2x';
+
+        ringModGain = audioCtx.createGain();
+        ringModGain.gain.value = 1;
+        ringModOsc = audioCtx.createOscillator();
+        ringModOsc.type = 'sine';
+        const modDepth = audioCtx.createGain();
+        modDepth.gain.value = 0;
+        ringModOsc.connect(modDepth);
+        modDepth.connect(ringModGain.gain);
+        ringModOsc.start();
+        ringModGain._modDepth = modDepth;
+
+        // Compresseur dynamique
+        compNode = audioCtx.createDynamicsCompressor();
+        compNode.threshold.value = -24;
+        compNode.ratio.value = 6;
+        compNode.attack.value = 0.005;
+        compNode.release.value = 0.12;
+
+        // Réverbération & Écho
+        reverbNode = audioCtx.createConvolver();
+        reverbNode.buffer = createImpulseResponse(audioCtx, 2.2, 2.5);
+        reverbGain = audioCtx.createGain();
+
+        delayNode = audioCtx.createDelay(1.0);
+        delayNode.delayTime.value = 0.24;
+        echoGain = audioCtx.createGain();
+        echoFeedback = audioCtx.createGain();
+        delayNode.connect(echoFeedback);
+        echoFeedback.connect(delayNode);
+
+        // Mix Dry/Wet & Sorties
+        dryGain = audioCtx.createGain();
+        wetGain = audioCtx.createGain();
+        masterGain = audioCtx.createGain();
+        monitorGain = audioCtx.createGain();
+
+        analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 1024;
+
+        mediaDest = audioCtx.createMediaStreamDestination();
+        window.voiceStudioOutputStream = mediaDest.stream; // Flux prêt pour WebRTC
+
+        // Chaînage
+        sourceNode.connect(dryGain);
+        sourceNode.connect(noiseFilterHP);
+        noiseFilterHP.connect(pitchNode);
+        pitchNode.connect(formantFilter1);
+        formantFilter1.connect(formantFilter2);
+        formantFilter2.connect(lpFilter);
+        lpFilter.connect(toneFilter);
+        toneFilter.connect(distNode);
+        distNode.connect(ringModGain);
+        ringModGain.connect(compNode);
+
+        compNode.connect(wetGain);
+        compNode.connect(reverbNode);
+        reverbNode.connect(reverbGain);
+        reverbGain.connect(wetGain);
+
+        compNode.connect(delayNode);
+        delayNode.connect(echoGain);
+        echoGain.connect(wetGain);
+
+        dryGain.connect(masterGain);
+        wetGain.connect(masterGain);
+
+        masterGain.connect(analyser);
+        masterGain.connect(mediaDest);
+        masterGain.connect(monitorGain);
+
+        // Routage vers le périphérique de sortie choisi (ex: VB-Cable)
+        if (!monitorAudioEl) {
+          monitorAudioEl = new Audio();
+          monitorAudioEl.autoplay = true;
+        }
+        monitorAudioEl.srcObject = mediaDest.stream;
+        await applyOutputDevice();
+
+        isRunning = true;
+        applyDSPParams();
+        updateEngineUI();
+        drawWaveform();
+        await listAudioDevices();
+      } catch (err) {
+        alert('Impossible d’accéder au microphone : ' + err.message);
+      }
+    }
+
+    function stopEngine() {
+      if (micStream) micStream.getTracks().forEach(t => t.stop());
+      if (audioCtx) audioCtx.close();
+      if (monitorAudioEl) monitorAudioEl.srcObject = null;
+      audioCtx = null; micStream = null; isRunning = false;
+      updateEngineUI();
+    }
+
+    async function applyOutputDevice() {
+      if (!monitorAudioEl) return;
+      const outId = document.getElementById('outSelect').value;
+      monitorAudioEl.muted = !state.monitor;
+      if (typeof monitorAudioEl.setSinkId === 'function' && outId) {
+        try { await monitorAudioEl.setSinkId(outId); } catch (e) {}
+      }
+    }
+
+    function applyDSPParams() {
+      if (!isRunning || !audioCtx) return;
+      const p = state.params;
+      const now = audioCtx.currentTime;
+
+      const mix = state.bypass ? 0 : p.mix / 100;
+      dryGain.gain.setTargetAtTime(1 - mix, now, 0.02);
+      wetGain.gain.setTargetAtTime(mix, now, 0.02);
+
+      // Pitch shifting (-16 à +16 demi-tons)
+      const ratio = Math.pow(2, p.pitch / 12);
+      pitchNode.parameters.get('pitchRatio').setTargetAtTime(ratio, now, 0.02);
+
+      // Anonymisation (décalage de formants agressif)
+      const fNorm = p.formant / 100; // -1 à +1
+      formantFilter1.frequency.setTargetAtTime(fNorm < 0 ? 480 + fNorm * 220 : 650 + fNorm * 900, now, 0.02);
+      formantFilter1.gain.setTargetAtTime(Math.abs(fNorm) * 14, now, 0.02);
+      formantFilter2.frequency.setTargetAtTime(fNorm < 0 ? 1500 + fNorm * 650 : 2100 + fNorm * 1400, now, 0.02);
+      formantFilter2.gain.setTargetAtTime(fNorm < 0 ? -Math.abs(fNorm) * 12 : Math.abs(fNorm) * 10, now, 0.02);
+
+      // Filtrage & tonalité
+      noiseFilterHP.frequency.setTargetAtTime(Math.max(p.hp || 70, 60 + p.noise * 1.4), now, 0.02);
+      lpFilter.frequency.setTargetAtTime(p.lp || 16000, now, 0.02);
+      toneFilter.gain.setTargetAtTime(p.tone, now, 0.02);
+
+      // Distorsion & modulation
+      distNode.curve = makeDistortionCurve(p.dist);
+      if (p.mod > 0.5) {
+        ringModOsc.frequency.setTargetAtTime(p.mod * 2.2, now, 0.02);
+        ringModGain._modDepth.gain.setTargetAtTime(0.85, now, 0.02);
+      } else {
+        ringModGain._modDepth.gain.setTargetAtTime(0, now, 0.02);
+      }
+
+      // Réverb & Écho
+      reverbGain.gain.setTargetAtTime((p.reverb / 100) * 1.1, now, 0.03);
+      echoGain.gain.setTargetAtTime((p.echo / 100) * 0.9, now, 0.03);
+      echoFeedback.gain.setTargetAtTime(Math.min(0.75, (p.echo / 100) * 0.72), now, 0.03);
+
+      // Volume global
+      masterGain.gain.setTargetAtTime(p.gain / 100, now, 0.02);
+      monitorGain.gain.setTargetAtTime(0, now, 0.02); // Évite le double retour
+    }
+
+    async function listAudioDevices() {
+      if (!navigator.mediaDevices?.enumerateDevices) return;
+      const devices = await navigator.mediaDevices.enumerateDevices();
+      const micSel = document.getElementById('micSelect');
+      const outSel = document.getElementById('outSelect');
+      const curMic = micSel.value, curOut = outSel.value;
+
+      micSel.innerHTML = '<option value="">Microphone par défaut</option>';
+      outSel.innerHTML = '<option value="">Sortie par défaut</option>';
+
+      devices.forEach(d => {
+        const opt = document.createElement('option');
+        opt.value = d.deviceId;
+        if (d.kind === 'audioinput') {
+          opt.textContent = d.label || `Microphone ${micSel.length}`;
+          micSel.appendChild(opt);
+        } else if (d.kind === 'audiooutput') {
+          opt.textContent = d.label || `Sortie audio ${outSel.length}`;
+          outSel.appendChild(opt);
+        }
+      });
+      if (curMic) micSel.value = curMic;
+      if (curOut) outSel.value = curOut;
+    }
+
+    /* =====================================================================
+       4. VISUALISEUR TEMPS RÉEL
+       ===================================================================== */
+    function drawWaveform() {
+      if (!isRunning || !analyser) return;
+      const canvas = document.getElementById('waveformCanvas');
+      const ctx = canvas.getContext('2d');
+      const data = new Uint8Array(analyser.frequencyBinCount);
+
+      function render() {
+        if (!isRunning) {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          return;
+        }
+        requestAnimationFrame(render);
+        analyser.getByteTimeDomainData(data);
+        ctx.fillStyle = '#0b0d11';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = state.bypass ? '#f59e0b' : '#3b82f6';
+        ctx.beginPath();
+        const slice = canvas.width / data.length;
+        let x = 0;
+        for (let i = 0; i < data.length; i++) {
+          const v = data[i] / 128.0;
+          const y = (v * canvas.height) / 2;
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          x += slice;
+        }
+        ctx.lineTo(canvas.width, canvas.height / 2);
+        ctx.stroke();
+      }
+      render();
+    }
+
+    /* =====================================================================
+       5. INTERFACE UTILISATEUR & INTERACTIONS
+       ===================================================================== */
+    function updateEngineUI() {
+      const btn = document.getElementById('btnToggleEngine');
+      const dot = document.getElementById('statusDot');
+      const statusText = document.getElementById('statusText');
+      const footer = document.getElementById('statusFooterLeft');
+
+      if (isRunning) {
+        btn.textContent = '■ Arrêter';
+        btn.classList.remove('btn-primary');
+        btn.classList.add('btn-danger');
+        dot.className = state.bypass ? 'dot bypass' : 'dot active';
+        statusText.textContent = state.bypass ? 'Bypass' : 'Actif en direct';
+        footer.textContent = `Moteur actif (${audioCtx.sampleRate} Hz) — Changement de filtre instantané.`;
+      } else {
+        btn.textContent = '▶ Démarrer';
+        btn.classList.remove('btn-danger');
+        btn.classList.add('btn-primary');
+        dot.className = 'dot';
+        statusText.textContent = 'Inactif';
+        footer.textContent = 'Prêt — Cliquez sur « Démarrer » pour activer le microphone.';
+      }
+    }
+
+    function syncSlidersFromParams() {
+      const p = state.params;
+      document.getElementById('ctrlPitch').value = p.pitch;
+      document.getElementById('valPitch').textContent = `${p.pitch > 0 ? '+' : ''}${p.pitch} st`;
+      document.getElementById('ctrlFormant').value = p.formant;
+      document.getElementById('valFormant').textContent = `${p.formant} %`;
+      document.getElementById('ctrlMix').value = p.mix;
+      document.getElementById('valMix').textContent = `${p.mix} %`;
+      document.getElementById('ctrlTone').value = p.tone;
+      document.getElementById('valTone').textContent = `${p.tone > 0 ? '+' : ''}${p.tone} dB`;
+      document.getElementById('ctrlDist').value = p.dist;
+      document.getElementById('valDist').textContent = `${p.dist} %`;
+      document.getElementById('ctrlMod').value = p.mod;
+      document.getElementById('valMod').textContent = `${p.mod} Hz`;
+      document.getElementById('ctrlReverb').value = p.reverb;
+      document.getElementById('valReverb').textContent = `${p.reverb} %`;
+      document.getElementById('ctrlEcho').value = p.echo;
+      document.getElementById('valEcho').textContent = `${p.echo} %`;
+      document.getElementById('ctrlNoise').value = p.noise;
+      document.getElementById('valNoise').textContent = `${p.noise} %`;
+      document.getElementById('ctrlGain').value = p.gain;
+      document.getElementById('valGain').textContent = `${p.gain} %`;
+    }
+
+    function selectVoice(voice) {
+      state.selectedVoiceId = voice.id;
+      state.params = {
+        ...state.params,
+        pitch: voice.pitch, formant: voice.formant, mix: voice.mix ?? 100,
+        tone: voice.tone, dist: voice.dist, mod: voice.mod,
+        reverb: voice.reverb, echo: voice.echo,
+        hp: voice.hp ?? 80, lp: voice.lp ?? 16000
+      };
+      document.getElementById('activeVoiceBadge').textContent = voice.name;
+      syncSlidersFromParams();
+      applyDSPParams();
+      renderVoices();
+      saveState();
+    }
+
+    function updateCounts() {
+      const all = getAllVoices();
+      document.getElementById('countAll').textContent = all.length;
+      document.getElementById('countFav').textContent = state.favorites.length;
+      document.getElementById('countHum').textContent = all.filter(v => v.cat === 'Humaines').length;
+      document.getElementById('countAmu').textContent = all.filter(v => v.cat === 'Amusantes').length;
+      document.getElementById('countPro').textContent = all.filter(v => v.cat === 'Professionnelles').length;
+      document.getElementById('countFx').textContent = all.filter(v => v.cat === 'Effets spéciaux').length;
+      document.getElementById('countCustom').textContent = state.customVoices.length;
+    }
+
+    function renderVoices() {
+      const grid = document.getElementById('voiceGrid');
+      const q = state.searchQuery.trim().toLowerCase();
+      let list = getAllVoices();
+
+      if (state.currentCategory === 'favorites') {
+        list = list.filter(v => state.favorites.includes(v.id));
+      } else if (state.currentCategory !== 'all') {
+        list = list.filter(v => v.cat === state.currentCategory);
+      }
+
+      if (q) {
+        list = list.filter(v => v.name.toLowerCase().includes(q) || v.cat.toLowerCase().includes(q) || (v.desc || '').toLowerCase().includes(q));
+      }
+
+      grid.innerHTML = '';
+      list.forEach(voice => {
+        const isFav = state.favorites.includes(voice.id);
+        const isSel = voice.id === state.selectedVoiceId;
+        const isCustom = voice.cat === 'Personnalisées';
+
+        const card = document.createElement('div');
+        card.className = `voice-card${isSel ? ' selected' : ''}`;
+        card.innerHTML = `
+          <div class="vc-top">
+            <div>
+              <div class="vc-name">${voice.name}</div>
+              <div class="vc-cat">${voice.cat}</div>
+            </div>
+            <button class="icon-btn ${isFav ? 'fav' : ''}" data-fav="${voice.id}" title="Favori">${isFav ? '★' : '☆'}</button>
+          </div>
+          <div class="vc-desc">${voice.desc || 'Profil vocal personnalisé'}</div>
+          <div class="vc-actions">
+            <span style="font-size:11px;color:${isSel ? '#93c5fd' : 'var(--text-muted)'}">${isSel ? '● Actif' : `${voice.pitch > 0 ? '+' : ''}${voice.pitch} st`}</span>
+            ${isCustom ? `<div>
+              <button class="icon-btn" data-rename="${voice.id}" title="Renommer">✎</button>
+              <button class="icon-btn" data-delete="${voice.id}" title="Supprimer">✕</button>
+            </div>` : ''}
+          </div>
+        `;
+
+        card.addEventListener('click', (e) => {
+          if (e.target.closest('button')) return;
+          selectVoice(voice);
+        });
+
+        card.querySelector('[data-fav]')?.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const idx = state.favorites.indexOf(voice.id);
+          if (idx >= 0) state.favorites.splice(idx, 1); else state.favorites.push(voice.id);
+          saveState(); updateCounts(); renderVoices();
+        });
+
+        card.querySelector('[data-rename]')?.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const nv = prompt('Nouveau nom du profil :', voice.name);
+          if (nv && nv.trim()) {
+            voice.name = nv.trim();
+            saveState(); renderVoices();
+          }
+        });
+
+        card.querySelector('[data-delete]')?.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (confirm(`Supprimer le profil « ${voice.name} » ?`)) {
+            state.customVoices = state.customVoices.filter(v => v.id !== voice.id);
+            state.favorites = state.favorites.filter(id => id !== voice.id);
+            saveState(); updateCounts(); renderVoices();
+          }
+        });
+
+        grid.appendChild(card);
+      });
+    }
+
+    // Initialisation des événements
+    function bindEvents() {
+      document.getElementById('btnToggleEngine').addEventListener('click', () => {
+        if (isRunning) stopEngine(); else startEngine();
+      });
+
+      document.getElementById('btnBypass').addEventListener('click', (e) => {
+        state.bypass = !state.bypass;
+        e.currentTarget.classList.toggle('is-active', state.bypass);
+        applyDSPParams();
+        updateEngineUI();
+      });
+
+      document.getElementById('btnMonitor').addEventListener('click', (e) => {
+        state.monitor = !state.monitor;
+        e.currentTarget.textContent = `Écoute : ${state.monitor ? 'ON' : 'OFF'}`;
+        applyOutputDevice();
+      });
+
+      document.getElementById('outSelect').addEventListener('change', applyOutputDevice);
+      document.getElementById('micSelect').addEventListener('change', () => {
+        if (isRunning) { stopEngine(); startEngine(); }
+      });
+      document.getElementById('btnRefreshDevicesCalls').addEventListener('click', listAudioDevices);
+
+      document.getElementById('searchInput').addEventListener('input', (e) => {
+        state.searchQuery = e.target.value;
+        renderVoices();
+      });
+
+      // Navigation latérale
+      document.querySelectorAll('.nav-item').forEach(item => {
+        item.addEventListener('click', () => {
+          document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+          item.classList.add('active');
+          const view = item.dataset.view;
+          if (view === 'calls') {
+            document.getElementById('viewLibrary').classList.add('hidden');
+            document.getElementById('viewCalls').classList.remove('hidden');
+          } else {
+            document.getElementById('viewCalls').classList.add('hidden');
+            document.getElementById('viewLibrary').classList.remove('hidden');
+            state.currentCategory = item.dataset.cat;
+            document.getElementById('categoryHeading').textContent = item.querySelector('span').textContent;
+            renderVoices();
+          }
+        });
+      });
+
+      // Curseurs temps réel
+      const bindSlider = (id, key) => {
+        document.getElementById(id).addEventListener('input', (e) => {
+          state.params[key] = parseFloat(e.target.value);
+          syncSlidersFromParams();
+          applyDSPParams();
+          saveState();
+        });
+      };
+      bindSlider('ctrlPitch', 'pitch');
+      bindSlider('ctrlFormant', 'formant');
+      bindSlider('ctrlMix', 'mix');
+      bindSlider('ctrlTone', 'tone');
+      bindSlider('ctrlDist', 'dist');
+      bindSlider('ctrlMod', 'mod');
+      bindSlider('ctrlReverb', 'reverb');
+      bindSlider('ctrlEcho', 'echo');
+      bindSlider('ctrlNoise', 'noise');
+      bindSlider('ctrlGain', 'gain');
+
+      document.getElementById('btnResetParams').addEventListener('click', () => {
+        const v = getAllVoices().find(x => x.id === state.selectedVoiceId) || DEFAULT_VOICES[0];
+        selectVoice(v);
+      });
+
+      document.getElementById('btnSaveCustom').addEventListener('click', () => {
+        const input = document.getElementById('customNameInput');
+        const name = input.value.trim();
+        if (!name) return alert('Veuillez saisir un nom pour votre profil.');
+        const newVoice = {
+          id: 'custom_' + Date.now(),
+          name,
+          cat: 'Personnalisées',
+          desc: 'Création personnelle enregistrée',
+          ...state.params
+        };
+        state.customVoices.push(newVoice);
+        state.selectedVoiceId = newVoice.id;
+        input.value = '';
+        saveState(); updateCounts(); renderVoices();
+        document.getElementById('activeVoiceBadge').textContent = name;
+      });
+    }
+
+    // Démarrage
+    loadState();
+    syncSlidersFromParams();
+    updateCounts();
+    renderVoices();
+    bindEvents();
+    listAudioDevices();
+    const initial = getAllVoices().find(v => v.id === state.selectedVoiceId) || DEFAULT_VOICES[0];
+    document.getElementById('activeVoiceBadge').textContent = initial.name;
+  </script>
+</body>
+</html>
