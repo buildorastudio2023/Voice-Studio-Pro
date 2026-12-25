@@ -231,8 +231,8 @@
       <!-- Visualiseur permanent -->
       <div class="visualizer-card">
         <div class="vis-header">
-          <span>Moniteur de signal traité en temps réel</span>
-          <span id="latencyInfo">Web Audio API • Presets intelligibles + Limiteur</span>
+          <span>Moniteur de signal traité en temps réel (signal direct coupé : zéro doublon)</span>
+          <span id="latencyInfo">Web Audio API • Sensibilité Micro + Boost Sortie</span>
         </div>
         <canvas id="waveformCanvas" width="900" height="64"></canvas>
       </div>
@@ -264,9 +264,9 @@
           <h2>1. Priorité sortie Voicemod (réglée par défaut)</h2>
           <p>Au démarrage et lors de l'énumération des périphériques, Voice Studio sélectionne automatiquement en priorité une sortie contenant <strong>Voicemod</strong>. Si le navigateur ne l'expose pas, la sortie reste sur le périphérique par défaut Windows.</p>
           <ol>
-            <li>Dans <strong>Voicemod</strong>, vérifiez que votre vrai micro est actif et que la suppression de bruit de l'appel ne coupe pas l'effet.</li>
+            <li>Dans <strong>Voicemod</strong>, désactivez <em>Hear Myself</em> / retour local si vous entendez déjà votre voix normale ou un doublon.</li>
             <li>Dans <strong>Discord / Zoom / Google Meet / WhatsApp Web</strong>, choisissez le microphone virtuel Voicemod en entrée et gardez votre casque en sortie.</li>
-            <li>Pour une diction optimale : laissez <strong>Netteté</strong> entre 55 et 80 % et évitez de cumuler 100 % d'écho + 100 % de réverbération.</li>
+            <li>Ajustez la <strong>Sensibilité du micro</strong> (gain d'entrée) et le <strong>Volume de sortie</strong> (jusqu'à 400 %) avec le limiteur actif pour éviter l'écrêtage.</li>
           </ol>
           <div>
             <button id="btnRefreshDevicesCalls" class="btn btn-sm">Rafraîchir la liste des périphériques audio</button>
@@ -299,6 +299,11 @@
         <div class="panel-title">
           <span>Paramètres temps réel</span>
           <button id="btnResetParams" class="btn btn-sm">Réinitialiser</button>
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-label"><span>Sensibilité du micro (Gain entrée)</span><span id="valMicSens">100 %</span></div>
+          <input type="range" id="ctrlMicSens" min="0" max="300" step="1" value="100" />
         </div>
 
         <div class="slider-row">
@@ -352,8 +357,8 @@
         </div>
 
         <div class="slider-row">
-          <div class="slider-label"><span>Volume de sortie</span><span id="valGain">100 %</span></div>
-          <input type="range" id="ctrlGain" min="0" max="180" step="1" value="100" />
+          <div class="slider-label"><span>Volume de sortie (Boost)</span><span id="valGain">120 %</span></div>
+          <input type="range" id="ctrlGain" min="0" max="400" step="1" value="120" />
         </div>
       </div>
 
@@ -369,7 +374,7 @@
     <!-- Barre d'état -->
     <footer class="statusbar">
       <span id="statusFooterLeft">Prêt — Cliquez sur « Démarrer » pour activer le microphone.</span>
-      <span>100 % Local • Priorité Voicemod</span>
+      <span>100 % Local • Sans doublon • Priorité Voicemod</span>
     </footer>
   </div>
 
@@ -432,7 +437,7 @@
     /* =====================================================================
        2. ÉTAT GLOBAL & STOCKAGE LOCAL (localStorage)
        ===================================================================== */
-    const STORAGE_KEY = 'voice_studio_state_v4';
+    const STORAGE_KEY = 'voice_studio_state_v5';
     let state = {
       voices: [...DEFAULT_VOICES],
       customVoices: [],
@@ -443,7 +448,7 @@
       bypass: false,
       monitor: true,
       selectedOutputId: '',
-      params: { pitch: -5.5, formant: -56, clarity: 80, mix: 100, tone: -5, dist: 10, mod: 0, reverb: 6, echo: 0, noise: 15, gain: 100, hp: 120, lp: 6200 }
+      params: { micSens: 100, pitch: -5.5, formant: -56, clarity: 80, mix: 100, tone: -5, dist: 10, mod: 0, reverb: 6, echo: 0, noise: 15, gain: 120, hp: 120, lp: 6200 }
     };
 
     function loadState() {
@@ -476,7 +481,7 @@
     }
 
     /* =====================================================================
-       3. MOTEUR AUDIO TEMPS RÉEL (Web Audio API + AudioWorklet + Limiteur)
+       3. MOTEUR AUDIO TEMPS RÉEL (Sans doublon + Sensibilité + Boost)
        ===================================================================== */
     let audioCtx = null;
     let micStream = null;
@@ -484,7 +489,7 @@
     let isRunning = false;
 
     // Nœuds DSP
-    let noiseFilterHP, lpFilter, toneFilter, presenceFilter, formantFilter1, formantFilter2;
+    let micSensGain, noiseFilterHP, lpFilter, toneFilter, presenceFilter, formantFilter1, formantFilter2;
     let pitchNode = null;
     let legacyPitchNode = null;
     let distNode, ringModGain, ringModOsc, compNode, limiterNode;
@@ -582,7 +587,7 @@
             deviceId: micId ? { exact: micId } : undefined,
             echoCancellation: true,
             noiseSuppression: state.params.noise > 25,
-            autoGainControl: true,
+            autoGainControl: false,
             channelCount: 1
           }
         };
@@ -632,6 +637,7 @@
         }
 
         sourceNode = audioCtx.createMediaStreamSource(micStream);
+        micSensGain = audioCtx.createGain();
 
         noiseFilterHP = audioCtx.createBiquadFilter();
         noiseFilterHP.type = 'highpass';
@@ -671,15 +677,15 @@
         ringModGain._modDepth = modDepth;
 
         compNode = audioCtx.createDynamicsCompressor();
-        compNode.threshold.value = -22;
+        compNode.threshold.value = -24;
         compNode.knee.value = 18;
         compNode.ratio.value = 4;
         compNode.attack.value = 0.008;
         compNode.release.value = 0.18;
 
         limiterNode = audioCtx.createDynamicsCompressor();
-        limiterNode.threshold.value = -1.5;
-        limiterNode.knee.value = 0;
+        limiterNode.threshold.value = -1.0;
+        limiterNode.knee.value = 2;
         limiterNode.ratio.value = 20;
         limiterNode.attack.value = 0.002;
         limiterNode.release.value = 0.08;
@@ -695,7 +701,9 @@
         delayNode.connect(echoFeedback);
         echoFeedback.connect(delayNode);
 
+        // Sans doublon : dryGain reste à 0 en mode normal, actif uniquement en Bypass
         dryGain = audioCtx.createGain();
+        dryGain.gain.value = 0;
         wetGain = audioCtx.createGain();
         masterGain = audioCtx.createGain();
 
@@ -706,8 +714,13 @@
         window.voiceStudioOutputStream = mediaDest.stream;
 
         const activePitch = pitchNode || legacyPitchNode;
-        sourceNode.connect(dryGain);
-        sourceNode.connect(noiseFilterHP);
+        sourceNode.connect(micSensGain);
+
+        // Branche directe (uniquement active en Bypass pour éviter d'entendre normal + modifié)
+        micSensGain.connect(dryGain);
+
+        // Branche traitée
+        micSensGain.connect(noiseFilterHP);
         noiseFilterHP.connect(activePitch);
         activePitch.connect(formantFilter1);
         formantFilter1.connect(formantFilter2);
@@ -787,33 +800,37 @@
       const p = state.params;
       const now = audioCtx.currentTime;
 
-      const mix = state.bypass ? 0 : p.mix / 100;
-      dryGain.gain.setTargetAtTime(1 - mix, now, 0.03);
-      wetGain.gain.setTargetAtTime(mix, now, 0.03);
+      // Sensibilité du micro (gain d'entrée)
+      micSensGain.gain.setTargetAtTime(p.micSens / 100, now, 0.02);
+
+      // Zéro doublon : en mode normal dryGain = 0 ; en Bypass dryGain = 1 et wetGain = 0
+      if (state.bypass) {
+        dryGain.gain.setTargetAtTime(1, now, 0.02);
+        wetGain.gain.setTargetAtTime(0, now, 0.02);
+      } else {
+        dryGain.gain.setTargetAtTime(0, now, 0.02);
+        wetGain.gain.setTargetAtTime(p.mix / 100, now, 0.03);
+      }
 
       const ratio = Math.pow(2, p.pitch / 12);
       if (pitchNode) {
         pitchNode.parameters.get('pitchRatio').setTargetAtTime(ratio, now, 0.03);
       }
 
-      // Formants modérés pour garder les voyelles lisibles
       const fNorm = p.formant / 100;
       formantFilter1.frequency.setTargetAtTime(fNorm < 0 ? 520 + fNorm * 150 : 680 + fNorm * 650, now, 0.03);
       formantFilter1.gain.setTargetAtTime(Math.abs(fNorm) * 8.5, now, 0.03);
       formantFilter2.frequency.setTargetAtTime(fNorm < 0 ? 1650 + fNorm * 450 : 2150 + fNorm * 950, now, 0.03);
       formantFilter2.gain.setTargetAtTime(fNorm < 0 ? -Math.abs(fNorm) * 6.5 : Math.abs(fNorm) * 6.5, now, 0.03);
 
-      // Netteté / Présence
       const clarityBoost = ((p.clarity - 50) / 50) * 9;
       presenceFilter.gain.setTargetAtTime(clarityBoost, now, 0.03);
 
-      // Bande passante protectrice
       noiseFilterHP.frequency.setTargetAtTime(Math.max(p.hp || 85, 75 + p.noise * 1.1), now, 0.03);
       const minCutoff = p.clarity >= 65 ? 4200 : 2600;
       lpFilter.frequency.setTargetAtTime(Math.max(p.lp || 15000, minCutoff), now, 0.03);
       toneFilter.gain.setTargetAtTime(p.tone, now, 0.03);
 
-      // Distorsion & modulation dosées
       distNode.curve = makeDistortionCurve(p.dist);
       if (p.mod > 0.5) {
         ringModOsc.frequency.setTargetAtTime(p.mod * 1.8, now, 0.03);
@@ -822,7 +839,6 @@
         ringModGain._modDepth.gain.setTargetAtTime(0, now, 0.03);
       }
 
-      // Garde-fou réverb / écho pour éviter la bouillie
       const wetScale = 0.55 + (p.clarity / 100) * 0.45;
       reverbGain.gain.setTargetAtTime((p.reverb / 100) * 0.65 * wetScale, now, 0.04);
       echoGain.gain.setTargetAtTime((p.echo / 100) * 0.55 * wetScale, now, 0.04);
@@ -929,7 +945,7 @@
         btn.classList.add('btn-danger');
         dot.className = state.bypass ? 'dot bypass' : 'dot active';
         statusText.textContent = state.bypass ? 'Bypass' : 'Actif en direct';
-        footer.textContent = `Moteur actif (${audioCtx.sampleRate} Hz • ${modeLabel}) — Presets calibrés pour l'intelligibilité.`;
+        footer.textContent = `Moteur actif (${audioCtx.sampleRate} Hz • ${modeLabel}) — Signal direct coupé (zéro doublon).`;
       } else {
         btn.textContent = '▶ Démarrer';
         btn.classList.remove('btn-danger');
@@ -942,6 +958,8 @@
 
     function syncSlidersFromParams() {
       const p = state.params;
+      document.getElementById('ctrlMicSens').value = p.micSens;
+      document.getElementById('valMicSens').textContent = `${p.micSens} %`;
       document.getElementById('ctrlPitch').value = p.pitch;
       document.getElementById('valPitch').textContent = `${p.pitch > 0 ? '+' : ''}${p.pitch} st`;
       document.getElementById('ctrlFormant').value = p.formant;
@@ -1129,6 +1147,7 @@
           saveState();
         });
       };
+      bindSlider('ctrlMicSens', 'micSens');
       bindSlider('ctrlPitch', 'pitch');
       bindSlider('ctrlFormant', 'formant');
       bindSlider('ctrlClarity', 'clarity');
