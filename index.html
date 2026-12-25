@@ -232,7 +232,7 @@
       <div class="visualizer-card">
         <div class="vis-header">
           <span>Moniteur de signal traité en temps réel</span>
-          <span id="latencyInfo">Web Audio API • AudioWorklet + Netteté & Limiteur</span>
+          <span id="latencyInfo">Web Audio API • Presets intelligibles + Limiteur</span>
         </div>
         <canvas id="waveformCanvas" width="900" height="64"></canvas>
       </div>
@@ -242,7 +242,7 @@
         <div class="main-header">
           <div class="main-title">
             <h1 id="categoryHeading">Bibliothèque de voix</h1>
-            <p>Cliquez sur une carte pour appliquer la transformation instantanément sans coupure.</p>
+            <p>Presets recalibrés pour rester nets et compréhensibles en appel tout en modifiant l'identité vocale.</p>
           </div>
           <div class="search-box">
             <input type="text" id="searchInput" placeholder="Rechercher une voix ou catégorie..." />
@@ -262,11 +262,11 @@
 
         <div class="info-card">
           <h2>1. Priorité sortie Voicemod (réglée par défaut)</h2>
-          <p>Au démarrage et lors de l'énumération des périphériques, Voice Studio sélectionne automatiquement en priorité une sortie contenant <strong>Voicemod</strong> (ex. <span class="code-tag">Voicemod</span> / <span class="code-tag">Virtual Audio Device</span>). Si Chrome/Edge n'expose pas ce périphérique dans <span class="code-tag">enumerateDevices()</span>, la sortie reste sur le périphérique par défaut Windows et l'état exact est affiché dans le panneau de droite.</p>
+          <p>Au démarrage et lors de l'énumération des périphériques, Voice Studio sélectionne automatiquement en priorité une sortie contenant <strong>Voicemod</strong>. Si le navigateur ne l'expose pas, la sortie reste sur le périphérique par défaut Windows.</p>
           <ol>
-            <li>Dans <strong>Voicemod</strong>, vérifiez que votre vrai micro est actif et que la suppression de bruit de l'appel (Discord/Zoom/Meet) ne coupe pas l'effet.</li>
+            <li>Dans <strong>Voicemod</strong>, vérifiez que votre vrai micro est actif et que la suppression de bruit de l'appel ne coupe pas l'effet.</li>
             <li>Dans <strong>Discord / Zoom / Google Meet / WhatsApp Web</strong>, choisissez le microphone virtuel Voicemod en entrée et gardez votre casque en sortie.</li>
-            <li>Pour éviter les coupures : gardez <strong>Netteté (Présence)</strong> autour de 35–65 %, évitez les saturations extrêmes sur appel et laissez le limiteur actif.</li>
+            <li>Pour une diction optimale : laissez <strong>Netteté</strong> entre 55 et 80 % et évitez de cumuler 100 % d'écho + 100 % de réverbération.</li>
           </ol>
           <div>
             <button id="btnRefreshDevicesCalls" class="btn btn-sm">Rafraîchir la liste des périphériques audio</button>
@@ -275,7 +275,7 @@
 
         <div class="info-card">
           <h2>2. Mode navigateur (Piste MediaStream traitée)</h2>
-          <p>Le moteur expose en permanence <span class="code-tag">window.voiceStudioOutputStream</span> (via <span class="code-tag">MediaStreamAudioDestinationNode</span>). Les navigateurs interdisent à un onglet d'écraser le micro d'un autre onglet pour des raisons de sécurité ; le routage vers un périphérique virtuel reste donc la voie standard pour les appels tiers.</p>
+          <p>Le moteur expose en permanence <span class="code-tag">window.voiceStudioOutputStream</span>. Les navigateurs interdisent à un onglet d'écraser le micro d'un autre onglet ; le routage vers un périphérique virtuel reste la voie standard pour les appels tiers.</p>
         </div>
       </section>
     </main>
@@ -303,17 +303,17 @@
 
         <div class="slider-row">
           <div class="slider-label"><span>Hauteur de la voix (Pitch)</span><span id="valPitch">0 st</span></div>
-          <input type="range" id="ctrlPitch" min="-16" max="16" step="0.5" value="0" />
+          <input type="range" id="ctrlPitch" min="-12" max="12" step="0.5" value="0" />
         </div>
 
         <div class="slider-row">
           <div class="slider-label"><span>Anonymisation (Formants)</span><span id="valFormant">0 %</span></div>
-          <input type="range" id="ctrlFormant" min="-100" max="100" step="1" value="0" />
+          <input type="range" id="ctrlFormant" min="-80" max="80" step="1" value="0" />
         </div>
 
         <div class="slider-row">
-          <div class="slider-label"><span>Netteté / Présence (Clarté)</span><span id="valClarity">55 %</span></div>
-          <input type="range" id="ctrlClarity" min="0" max="100" step="1" value="55" />
+          <div class="slider-label"><span>Netteté / Présence (Clarté)</span><span id="valClarity">68 %</span></div>
+          <input type="range" id="ctrlClarity" min="0" max="100" step="1" value="68" />
         </div>
 
         <div class="slider-row">
@@ -323,27 +323,27 @@
 
         <div class="slider-row">
           <div class="slider-label"><span>Grave / Aigu (Tonalité)</span><span id="valTone">0 dB</span></div>
-          <input type="range" id="ctrlTone" min="-18" max="18" step="0.5" value="0" />
+          <input type="range" id="ctrlTone" min="-14" max="14" step="0.5" value="0" />
         </div>
 
         <div class="slider-row">
           <div class="slider-label"><span>Distorsion / Saturation</span><span id="valDist">0 %</span></div>
-          <input type="range" id="ctrlDist" min="0" max="100" step="1" value="0" />
+          <input type="range" id="ctrlDist" min="0" max="85" step="1" value="0" />
         </div>
 
         <div class="slider-row">
           <div class="slider-label"><span>Vitesse de modulation</span><span id="valMod">0 Hz</span></div>
-          <input type="range" id="ctrlMod" min="0" max="80" step="1" value="0" />
+          <input type="range" id="ctrlMod" min="0" max="65" step="1" value="0" />
         </div>
 
         <div class="slider-row">
           <div class="slider-label"><span>Réverbération</span><span id="valReverb">0 %</span></div>
-          <input type="range" id="ctrlReverb" min="0" max="100" step="1" value="0" />
+          <input type="range" id="ctrlReverb" min="0" max="85" step="1" value="0" />
         </div>
 
         <div class="slider-row">
           <div class="slider-label"><span>Intensité de l'écho</span><span id="valEcho">0 %</span></div>
-          <input type="range" id="ctrlEcho" min="0" max="85" step="1" value="0" />
+          <input type="range" id="ctrlEcho" min="0" max="65" step="1" value="0" />
         </div>
 
         <div class="slider-row">
@@ -353,7 +353,7 @@
 
         <div class="slider-row">
           <div class="slider-label"><span>Volume de sortie</span><span id="valGain">100 %</span></div>
-          <input type="range" id="ctrlGain" min="0" max="200" step="1" value="100" />
+          <input type="range" id="ctrlGain" min="0" max="180" step="1" value="100" />
         </div>
       </div>
 
@@ -375,64 +375,64 @@
 
   <script>
     /* =====================================================================
-       1. BIBLIOTHÈQUE DE 42 PROFILS VOCAUX (Transformations radicales)
+       1. BIBLIOTHÈQUE DE 42 PROFILS VOCAUX (Recalibrés pour l'intelligibilité)
        ===================================================================== */
     const DEFAULT_VOICES = [
       // Voix humaines (10)
-      { id: 'natural', name: 'Voix naturelle', cat: 'Humaines', desc: 'Bypass léger avec compression propre', pitch: 0, formant: 0, clarity: 60, mix: 100, tone: 0, dist: 0, mod: 0, reverb: 0, echo: 0, hp: 75, lp: 16000 },
-      { id: 'homme_grave', name: 'Homme grave', cat: 'Humaines', desc: 'Basse profonde et poitrine massive', pitch: -5.5, formant: -55, clarity: 55, mix: 100, tone: -7, dist: 8, mod: 0, reverb: 8, echo: 0, hp: 65, lp: 5800 },
-      { id: 'general_1950', name: 'Général années 1950', cat: 'Humaines', desc: 'Homme très fort, micro vintage saturé', pitch: -4, formant: -45, clarity: 78, mix: 100, tone: 6, dist: 42, mod: 0, reverb: 12, echo: 0, hp: 400, lp: 3400 },
-      { id: 'femme_douce', name: 'Femme douce', cat: 'Humaines', desc: 'Timbre soyeux, clair et féminisé', pitch: 5.5, formant: 62, clarity: 65, mix: 100, tone: 4, dist: 0, mod: 0, reverb: 12, echo: 0, hp: 160, lp: 12500 },
-      { id: 'femme_grave', name: 'Femme grave', cat: 'Humaines', desc: 'Voix féminine posée et veloutée', pitch: 2.5, formant: 38, clarity: 60, mix: 100, tone: -2, dist: 0, mod: 0, reverb: 8, echo: 0, hp: 125, lp: 8500 },
-      { id: 'homme_adulte', name: 'Voix masculine adulte', cat: 'Humaines', desc: 'Identité masculine neutre et ferme', pitch: -3.5, formant: -38, clarity: 62, mix: 100, tone: -4, dist: 5, mod: 0, reverb: 5, echo: 0, hp: 85, lp: 7500 },
-      { id: 'femme_adulte', name: 'Voix féminine adulte', cat: 'Humaines', desc: 'Timbre adulte brillant et distinct', pitch: 4.5, formant: 50, clarity: 66, mix: 100, tone: 3, dist: 0, mod: 0, reverb: 6, echo: 0, hp: 155, lp: 11500 },
-      { id: 'enfant', name: 'Voix enfantine stylisée', cat: 'Humaines', desc: 'Hauteur élevée et formants réduits', pitch: 8.5, formant: 85, clarity: 70, mix: 100, tone: 6, dist: 0, mod: 0, reverb: 5, echo: 0, hp: 220, lp: 13000 },
-      { id: 'agee', name: 'Voix âgée', cat: 'Humaines', desc: 'Tremblement naturel et grain sec', pitch: -2, formant: -22, clarity: 64, mix: 100, tone: -3, dist: 14, mod: 6, reverb: 10, echo: 0, hp: 180, lp: 4600 },
-      { id: 'robot_humain', name: 'Voix robotique humaine', cat: 'Humaines', desc: 'Cyborg intelligible à modulation fine', pitch: -1.5, formant: -30, clarity: 72, mix: 100, tone: 2, dist: 18, mod: 32, reverb: 15, echo: 12, hp: 180, lp: 6500 },
+      { id: 'natural', name: 'Voix naturelle', cat: 'Humaines', desc: 'Clarté studio avec compression douce', pitch: 0, formant: 0, clarity: 70, mix: 100, tone: 0, dist: 0, mod: 0, reverb: 0, echo: 0, hp: 85, lp: 15000 },
+      { id: 'homme_grave', name: 'Homme grave', cat: 'Humaines', desc: 'Basse profonde mais diction nette', pitch: -4, formant: -36, clarity: 68, mix: 100, tone: -5, dist: 5, mod: 0, reverb: 6, echo: 0, hp: 80, lp: 7800 },
+      { id: 'general_1950', name: 'Général années 1950', cat: 'Humaines', desc: 'Autorité vintage, micro net et mordant', pitch: -2.5, formant: -28, clarity: 82, mix: 100, tone: 4, dist: 24, mod: 0, reverb: 8, echo: 0, hp: 320, lp: 4600 },
+      { id: 'femme_douce', name: 'Femme douce', cat: 'Humaines', desc: 'Timbre clair, léger et naturel', pitch: 4, formant: 42, clarity: 72, mix: 100, tone: 3, dist: 0, mod: 0, reverb: 9, echo: 0, hp: 160, lp: 13000 },
+      { id: 'femme_grave', name: 'Femme grave', cat: 'Humaines', desc: 'Voix féminine posée et articulée', pitch: 1.5, formant: 24, clarity: 70, mix: 100, tone: -2, dist: 0, mod: 0, reverb: 6, echo: 0, hp: 130, lp: 9800 },
+      { id: 'homme_adulte', name: 'Voix masculine adulte', cat: 'Humaines', desc: 'Identité masculine équilibrée', pitch: -2.5, formant: -26, clarity: 72, mix: 100, tone: -3, dist: 3, mod: 0, reverb: 4, echo: 0, hp: 95, lp: 9200 },
+      { id: 'femme_adulte', name: 'Voix féminine adulte', cat: 'Humaines', desc: 'Timbre adulte brillant et lisible', pitch: 3, formant: 34, clarity: 74, mix: 100, tone: 2, dist: 0, mod: 0, reverb: 5, echo: 0, hp: 150, lp: 12200 },
+      { id: 'enfant', name: 'Voix enfantine stylisée', cat: 'Humaines', desc: 'Plus aiguë sans sifflements excessifs', pitch: 6, formant: 56, clarity: 75, mix: 100, tone: 4, dist: 0, mod: 0, reverb: 4, echo: 0, hp: 200, lp: 12500 },
+      { id: 'agee', name: 'Voix âgée', cat: 'Humaines', desc: 'Grain sec et léger vibrato contrôlé', pitch: -1.5, formant: -16, clarity: 74, mix: 100, tone: -2, dist: 9, mod: 4, reverb: 8, echo: 0, hp: 170, lp: 6400 },
+      { id: 'robot_humain', name: 'Voix robotique humaine', cat: 'Humaines', desc: 'Cyborg très compréhensible', pitch: -1, formant: -20, clarity: 80, mix: 100, tone: 2, dist: 12, mod: 18, reverb: 10, echo: 8, hp: 170, lp: 8200 },
 
       // Voix amusantes (11)
-      { id: 'chipmunk', name: 'Chipmunk', cat: 'Amusantes', desc: 'Ultra-aigu façon écureuil accéléré', pitch: 12.5, formant: 95, clarity: 72, mix: 100, tone: 8, dist: 0, mod: 0, reverb: 5, echo: 0, hp: 300, lp: 14500 },
-      { id: 'geant', name: 'Géant', cat: 'Amusantes', desc: 'Colosse caverneux ultra-grave', pitch: -10.5, formant: -85, clarity: 50, mix: 100, tone: -12, dist: 16, mod: 0, reverb: 32, echo: 16, hp: 55, lp: 3200 },
-      { id: 'alien', name: 'Alien', cat: 'Amusantes', desc: 'Formants décalés et modulation spatiale', pitch: 6.5, formant: 80, clarity: 68, mix: 100, tone: 4, dist: 12, mod: 26, reverb: 30, echo: 24, hp: 200, lp: 8500 },
-      { id: 'robot', name: 'Robot', cat: 'Amusantes', desc: 'Modulation en anneau métallique pure', pitch: -1, formant: -40, clarity: 76, mix: 100, tone: 4, dist: 26, mod: 58, reverb: 16, echo: 10, hp: 260, lp: 5400 },
-      { id: 'monstre', name: 'Monstre', cat: 'Amusantes', desc: 'Grogne profonde et saturation brutale', pitch: -12, formant: -95, clarity: 54, mix: 100, tone: -14, dist: 52, mod: 14, reverb: 24, echo: 12, hp: 60, lp: 2900 },
-      { id: 'demon', name: 'Démon', cat: 'Amusantes', desc: 'Voix infernale abyssale et menaçante', pitch: -14, formant: -100, clarity: 56, mix: 100, tone: -15, dist: 58, mod: 18, reverb: 40, echo: 26, hp: 55, lp: 3200 },
-      { id: 'extraterrestre', name: 'Extraterrestre', cat: 'Amusantes', desc: 'Oscillations cosmiques méconnaissables', pitch: 8, formant: -70, clarity: 66, mix: 100, tone: 5, dist: 20, mod: 42, reverb: 35, echo: 28, hp: 220, lp: 7600 },
-      { id: 'cartoon', name: 'Voix de dessin animé', cat: 'Amusantes', desc: 'Personnage survolté et nasillard', pitch: 9.5, formant: 88, clarity: 74, mix: 100, tone: 9, dist: 6, mod: 0, reverb: 6, echo: 0, hp: 320, lp: 9500 },
-      { id: 'jouet', name: 'Voix de jouet', cat: 'Amusantes', desc: 'Petit haut-parleur plastique aigu', pitch: 10.5, formant: 90, clarity: 75, mix: 100, tone: 7, dist: 22, mod: 0, reverb: 4, echo: 0, hp: 600, lp: 4500 },
-      { id: 'jeu_video', name: 'Personnage de jeu vidéo', cat: 'Amusantes', desc: 'Boss rétro 8-bit compressé', pitch: -3, formant: -50, clarity: 72, mix: 100, tone: 4, dist: 38, mod: 22, reverb: 12, echo: 12, hp: 280, lp: 5000 },
-      { id: 'anonyme', name: 'Anonyme (Témoin protégé)', cat: 'Amusantes', desc: 'Identité totalement masquée façon TV', pitch: -7.5, formant: -80, clarity: 74, mix: 100, tone: -8, dist: 15, mod: 0, reverb: 8, echo: 0, hp: 100, lp: 4400 },
+      { id: 'chipmunk', name: 'Chipmunk', cat: 'Amusantes', desc: 'Aigu vif mais mots encore détachés', pitch: 8.5, formant: 68, clarity: 78, mix: 100, tone: 5, dist: 0, mod: 0, reverb: 4, echo: 0, hp: 240, lp: 13500 },
+      { id: 'geant', name: 'Géant', cat: 'Amusantes', desc: 'Grave massif avec consonnes préservées', pitch: -7.5, formant: -58, clarity: 66, mix: 100, tone: -8, dist: 10, mod: 0, reverb: 20, echo: 10, hp: 85, lp: 5400 },
+      { id: 'alien', name: 'Alien', cat: 'Amusantes', desc: 'Décalage clair et modulation légère', pitch: 4.5, formant: 52, clarity: 76, mix: 100, tone: 3, dist: 8, mod: 14, reverb: 18, echo: 14, hp: 180, lp: 9800 },
+      { id: 'robot', name: 'Robot', cat: 'Amusantes', desc: 'Timbre synthétique lisible en appel', pitch: -1, formant: -28, clarity: 82, mix: 100, tone: 3, dist: 16, mod: 32, reverb: 10, echo: 6, hp: 220, lp: 7400 },
+      { id: 'monstre', name: 'Monstre', cat: 'Amusantes', desc: 'Grogne grave articulée sans bouillie', pitch: -8.5, formant: -65, clarity: 68, mix: 100, tone: -9, dist: 28, mod: 8, reverb: 16, echo: 8, hp: 95, lp: 4800 },
+      { id: 'demon', name: 'Démon', cat: 'Amusantes', desc: 'Gravité sombre avec attaque nette', pitch: -9.5, formant: -70, clarity: 70, mix: 100, tone: -10, dist: 32, mod: 11, reverb: 24, echo: 14, hp: 95, lp: 5200 },
+      { id: 'extraterrestre', name: 'Extraterrestre', cat: 'Amusantes', desc: 'Oscillation SF qui garde le sens', pitch: 5, formant: -45, clarity: 74, mix: 100, tone: 3, dist: 12, mod: 24, reverb: 22, echo: 16, hp: 190, lp: 9000 },
+      { id: 'cartoon', name: 'Voix de dessin animé', cat: 'Amusantes', desc: 'Énergie animée et articulation vive', pitch: 6.5, formant: 60, clarity: 80, mix: 100, tone: 6, dist: 4, mod: 0, reverb: 5, echo: 0, hp: 240, lp: 11000 },
+      { id: 'jouet', name: 'Voix de jouet', cat: 'Amusantes', desc: 'Petit haut-parleur net et drôle', pitch: 7.5, formant: 64, clarity: 82, mix: 100, tone: 5, dist: 14, mod: 0, reverb: 3, echo: 0, hp: 420, lp: 6400 },
+      { id: 'jeu_video', name: 'Personnage de jeu vidéo', cat: 'Amusantes', desc: 'Arcade compressé mais intelligible', pitch: -2.5, formant: -34, clarity: 78, mix: 100, tone: 3, dist: 22, mod: 14, reverb: 9, echo: 8, hp: 220, lp: 6800 },
+      { id: 'anonyme', name: 'Anonyme (Témoin protégé)', cat: 'Amusantes', desc: 'Masquage d’identité clair et stable', pitch: -5.5, formant: -56, clarity: 80, mix: 100, tone: -5, dist: 10, mod: 0, reverb: 6, echo: 0, hp: 120, lp: 6200 },
 
       // Voix professionnelles (9)
-      { id: 'narrateur', name: 'Narrateur documentaire', cat: 'Professionnelles', desc: 'Chaleur studio, profondeur maîtrisée', pitch: -3, formant: -32, clarity: 70, mix: 100, tone: -5, dist: 4, mod: 0, reverb: 14, echo: 0, hp: 70, lp: 10500 },
-      { id: 'radio', name: 'Présentateur radio', cat: 'Professionnelles', desc: 'Basses FM percutantes et clarté', pitch: -2, formant: -24, clarity: 76, mix: 100, tone: 2, dist: 8, mod: 0, reverb: 6, echo: 0, hp: 85, lp: 11500 },
-      { id: 'pub', name: 'Voix de publicité', cat: 'Professionnelles', desc: 'Dynamique, brillante et présente', pitch: -1.5, formant: -18, clarity: 78, mix: 100, tone: 4, dist: 6, mod: 0, reverb: 8, echo: 0, hp: 95, lp: 12800 },
-      { id: 'cinema', name: 'Voix de cinéma', cat: 'Professionnelles', desc: 'Bande-annonce épique et monumentale', pitch: -6, formant: -62, clarity: 62, mix: 100, tone: -9, dist: 12, mod: 0, reverb: 28, echo: 10, hp: 60, lp: 7000 },
-      { id: 'podcast', name: 'Voix de podcast', cat: 'Professionnelles', desc: 'Proximité broadcast sans fatigue', pitch: -1.5, formant: -16, clarity: 75, mix: 100, tone: -2, dist: 2, mod: 0, reverb: 4, echo: 0, hp: 80, lp: 12200 },
-      { id: 'telephone', name: 'Voix téléphonique', cat: 'Professionnelles', desc: 'Bande passante GSM 300–3400 Hz', pitch: 0, formant: 12, clarity: 80, mix: 100, tone: 2, dist: 22, mod: 0, reverb: 0, echo: 0, hp: 420, lp: 3400 },
-      { id: 'standard', name: 'Standard professionnel', cat: 'Professionnelles', desc: 'Serveur vocal neutre et compressé', pitch: 1, formant: 20, clarity: 78, mix: 100, tone: 3, dist: 6, mod: 0, reverb: 5, echo: 0, hp: 280, lp: 4500 },
-      { id: 'talkie', name: 'Talkie-walkie tactique', cat: 'Professionnelles', desc: 'Radio militaire grésillante', pitch: -1, formant: -28, clarity: 82, mix: 100, tone: 6, dist: 46, mod: 0, reverb: 0, echo: 0, hp: 520, lp: 3000 },
-      { id: 'megaphone', name: 'Mégaphone', cat: 'Professionnelles', desc: 'Projection forte et très saturée', pitch: 0.5, formant: 15, clarity: 84, mix: 100, tone: 8, dist: 58, mod: 0, reverb: 15, echo: 12, hp: 480, lp: 3800 },
+      { id: 'narrateur', name: 'Narrateur documentaire', cat: 'Professionnelles', desc: 'Chaleur posée et articulation fine', pitch: -2.5, formant: -22, clarity: 76, mix: 100, tone: -4, dist: 2, mod: 0, reverb: 10, echo: 0, hp: 85, lp: 11500 },
+      { id: 'radio', name: 'Présentateur radio', cat: 'Professionnelles', desc: 'Présence FM percutante', pitch: -1.5, formant: -16, clarity: 82, mix: 100, tone: 2, dist: 5, mod: 0, reverb: 5, echo: 0, hp: 95, lp: 12500 },
+      { id: 'pub', name: 'Voix de publicité', cat: 'Professionnelles', desc: 'Brillance commerciale et netteté', pitch: -1, formant: -12, clarity: 84, mix: 100, tone: 3, dist: 4, mod: 0, reverb: 6, echo: 0, hp: 100, lp: 13200 },
+      { id: 'cinema', name: 'Voix de cinéma', cat: 'Professionnelles', desc: 'Bande-annonce grave mais lisible', pitch: -4.5, formant: -42, clarity: 72, mix: 100, tone: -6, dist: 8, mod: 0, reverb: 18, echo: 6, hp: 80, lp: 8400 },
+      { id: 'podcast', name: 'Voix de podcast', cat: 'Professionnelles', desc: 'Proximité propre sans fatigue', pitch: -1, formant: -10, clarity: 80, mix: 100, tone: -1, dist: 1, mod: 0, reverb: 3, echo: 0, hp: 85, lp: 12800 },
+      { id: 'telephone', name: 'Voix téléphonique', cat: 'Professionnelles', desc: 'Ligne téléphonique très lisible', pitch: 0, formant: 8, clarity: 86, mix: 100, tone: 2, dist: 14, mod: 0, reverb: 0, echo: 0, hp: 340, lp: 4400 },
+      { id: 'standard', name: 'Standard professionnel', cat: 'Professionnelles', desc: 'Accueil vocal neutre et clair', pitch: 1, formant: 14, clarity: 84, mix: 100, tone: 2, dist: 4, mod: 0, reverb: 4, echo: 0, hp: 240, lp: 6200 },
+      { id: 'talkie', name: 'Talkie-walkie tactique', cat: 'Professionnelles', desc: 'Radio claire avec léger grain', pitch: -1, formant: -18, clarity: 86, mix: 100, tone: 4, dist: 26, mod: 0, reverb: 0, echo: 0, hp: 400, lp: 4200 },
+      { id: 'megaphone', name: 'Mégaphone', cat: 'Professionnelles', desc: 'Projection forte et compréhensible', pitch: 0.5, formant: 10, clarity: 88, mix: 100, tone: 5, dist: 34, mod: 0, reverb: 10, echo: 8, hp: 360, lp: 5000 },
 
       // Effets spéciaux (12)
-      { id: 'echo_fx', name: 'Écho massif', cat: 'Effets spéciaux', desc: 'Répétitions longues et marquées', pitch: -1, formant: -15, clarity: 62, mix: 100, tone: 0, dist: 0, mod: 0, reverb: 20, echo: 58, hp: 100, lp: 9500 },
-      { id: 'reverb_fx', name: 'Réverbération cathédrale', cat: 'Effets spéciaux', desc: 'Espace immense et enveloppant', pitch: -1.5, formant: -20, clarity: 52, mix: 100, tone: -2, dist: 0, mod: 0, reverb: 78, echo: 18, hp: 95, lp: 7600 },
-      { id: 'underwater', name: 'Voix sous l\'eau', cat: 'Effets spéciaux', desc: 'Filtrage passe-bas profond et ondulant', pitch: -4, formant: -45, clarity: 42, mix: 100, tone: -14, dist: 6, mod: 4, reverb: 36, echo: 18, hp: 65, lp: 1350 },
-      { id: 'metallique', name: 'Voix métallique', cat: 'Effets spéciaux', desc: 'Résonance tubulaire en anneau', pitch: 0, formant: -35, clarity: 74, mix: 100, tone: 5, dist: 32, mod: 48, reverb: 22, echo: 16, hp: 280, lp: 6500 },
-      { id: 'tunnel', name: 'Voix dans un tunnel', cat: 'Effets spéciaux', desc: 'Réflexions métalliques et écho creux', pitch: -2, formant: -25, clarity: 58, mix: 100, tone: -4, dist: 8, mod: 0, reverb: 60, echo: 48, hp: 150, lp: 4800 },
-      { id: 'alien_fx', name: 'Alien spectral', cat: 'Effets spéciaux', desc: 'Déconstruction vocale complète', pitch: -6, formant: 85, clarity: 66, mix: 100, tone: 6, dist: 24, mod: 66, reverb: 38, echo: 30, hp: 180, lp: 8200 },
-      { id: 'distorsion_fx', name: 'Voix avec distorsion', cat: 'Effets spéciaux', desc: 'Saturation extrême et agressive', pitch: -3, formant: -40, clarity: 64, mix: 100, tone: 4, dist: 76, mod: 0, reverb: 10, echo: 8, hp: 170, lp: 5400 },
-      { id: 'spatial_fx', name: 'Effet spatial', cat: 'Effets spéciaux', desc: 'Atmosphère galactique flottante', pitch: 2, formant: 40, clarity: 60, mix: 100, tone: 3, dist: 5, mod: 16, reverb: 68, echo: 42, hp: 140, lp: 9200 },
-      { id: 'cinema_grave', name: 'Grave cinématographique', cat: 'Effets spéciaux', desc: 'Sous-basses lourdes de trailer', pitch: -9, formant: -80, clarity: 56, mix: 100, tone: -14, dist: 22, mod: 0, reverb: 36, echo: 18, hp: 50, lp: 3400 },
-      { id: 'casque_astronaute', name: 'Casque d\'astronaute', cat: 'Effets spéciaux', desc: 'Transmission radio spatiale fermée', pitch: 1, formant: 25, clarity: 78, mix: 100, tone: 4, dist: 26, mod: 0, reverb: 14, echo: 10, hp: 460, lp: 3200 },
-      { id: 'fantome', name: 'Voix fantomatique', cat: 'Effets spéciaux', desc: 'Éthérée, lointaine et troublante', pitch: 3.5, formant: 65, clarity: 50, mix: 100, tone: -3, dist: 10, mod: 7, reverb: 76, echo: 48, hp: 250, lp: 5200 },
-      { id: 'cyber_dark', name: 'Cyberpunk sombre', cat: 'Effets spéciaux', desc: 'Voix masquée futuriste ultra-grave', pitch: -7, formant: -72, clarity: 68, mix: 100, tone: -6, dist: 42, mod: 36, reverb: 22, echo: 14, hp: 120, lp: 4600 }
+      { id: 'echo_fx', name: 'Écho maîtrisé', cat: 'Effets spéciaux', desc: 'Répétitions nettes sans noyer la voix', pitch: -1, formant: -10, clarity: 74, mix: 100, tone: 0, dist: 0, mod: 0, reverb: 14, echo: 36, hp: 110, lp: 10500 },
+      { id: 'reverb_fx', name: 'Réverbération salle', cat: 'Effets spéciaux', desc: 'Espace ample mais intelligible', pitch: -1, formant: -14, clarity: 68, mix: 100, tone: -1, dist: 0, mod: 0, reverb: 46, echo: 10, hp: 110, lp: 9200 },
+      { id: 'underwater', name: 'Voix sous l\'eau', cat: 'Effets spéciaux', desc: 'Filtrage aquatique encore lisible', pitch: -3, formant: -30, clarity: 62, mix: 100, tone: -8, dist: 4, mod: 3, reverb: 22, echo: 10, hp: 90, lp: 2800 },
+      { id: 'metallique', name: 'Voix métallique', cat: 'Effets spéciaux', desc: 'Résonance acier articulée', pitch: 0, formant: -24, clarity: 80, mix: 100, tone: 4, dist: 18, mod: 26, reverb: 14, echo: 10, hp: 220, lp: 8400 },
+      { id: 'tunnel', name: 'Voix dans un tunnel', cat: 'Effets spéciaux', desc: 'Réflexions creuses maîtrisées', pitch: -1.5, formant: -18, clarity: 72, mix: 100, tone: -2, dist: 5, mod: 0, reverb: 38, echo: 28, hp: 140, lp: 6600 },
+      { id: 'alien_fx', name: 'Alien spectral', cat: 'Effets spéciaux', desc: 'Style SF clair et distinctif', pitch: -4, formant: 54, clarity: 76, mix: 100, tone: 4, dist: 14, mod: 34, reverb: 24, echo: 18, hp: 180, lp: 9600 },
+      { id: 'distorsion_fx', name: 'Voix avec distorsion', cat: 'Effets spéciaux', desc: 'Saturation rock sans coupure', pitch: -2, formant: -26, clarity: 78, mix: 100, tone: 3, dist: 48, mod: 0, reverb: 7, echo: 5, hp: 160, lp: 7200 },
+      { id: 'spatial_fx', name: 'Effet spatial', cat: 'Effets spéciaux', desc: 'Nappe large avec voix au centre', pitch: 1.5, formant: 24, clarity: 74, mix: 100, tone: 2, dist: 3, mod: 10, reverb: 42, echo: 24, hp: 140, lp: 10400 },
+      { id: 'cinema_grave', name: 'Grave cinématographique', cat: 'Effets spéciaux', desc: 'Impact grave et diction claire', pitch: -6.5, formant: -54, clarity: 70, mix: 100, tone: -9, dist: 12, mod: 0, reverb: 22, echo: 10, hp: 85, lp: 5400 },
+      { id: 'casque_astronaute', name: 'Casque d\'astronaute', cat: 'Effets spéciaux', desc: 'Comms spatiale nette', pitch: 0.5, formant: 16, clarity: 84, mix: 100, tone: 3, dist: 16, mod: 0, reverb: 9, echo: 6, hp: 340, lp: 4800 },
+      { id: 'fantome', name: 'Voix fantomatique', cat: 'Effets spéciaux', desc: 'Souffle spectral compréhensible', pitch: 2.5, formant: 42, clarity: 68, mix: 100, tone: -2, dist: 6, mod: 5, reverb: 48, echo: 26, hp: 200, lp: 7200 },
+      { id: 'cyber_dark', name: 'Cyberpunk sombre', cat: 'Effets spéciaux', desc: 'Voix masquée futuriste et nette', pitch: -5, formant: -48, clarity: 78, mix: 100, tone: -4, dist: 24, mod: 22, reverb: 14, echo: 9, hp: 130, lp: 6600 }
     ];
 
     /* =====================================================================
        2. ÉTAT GLOBAL & STOCKAGE LOCAL (localStorage)
        ===================================================================== */
-    const STORAGE_KEY = 'voice_studio_state_v3';
+    const STORAGE_KEY = 'voice_studio_state_v4';
     let state = {
       voices: [...DEFAULT_VOICES],
       customVoices: [],
@@ -443,7 +443,7 @@
       bypass: false,
       monitor: true,
       selectedOutputId: '',
-      params: { pitch: -7.5, formant: -80, clarity: 74, mix: 100, tone: -8, dist: 15, mod: 0, reverb: 8, echo: 0, noise: 15, gain: 100, hp: 100, lp: 4400 }
+      params: { pitch: -5.5, formant: -56, clarity: 80, mix: 100, tone: -5, dist: 10, mod: 0, reverb: 6, echo: 0, noise: 15, gain: 100, hp: 120, lp: 6200 }
     };
 
     function loadState() {
@@ -492,11 +492,10 @@
     let dryGain, wetGain, masterGain, mediaDest, analyser;
     let monitorAudioEl = null;
 
-    // Pitch shifter granulaire 4 têtes crossfadées (réduit les coupures/grains)
     const WORKLET_CODE = `
       class PitchShifterProcessor extends AudioWorkletProcessor {
         static get parameterDescriptors() {
-          return [{ name: 'pitchRatio', defaultValue: 1.0, minValue: 0.25, maxValue: 4.0 }];
+          return [{ name: 'pitchRatio', defaultValue: 1.0, minValue: 0.45, maxValue: 2.2 }];
         }
         constructor() {
           super();
@@ -553,17 +552,17 @@
     `;
 
     function makeDistortionCurve(amount) {
-      const k = amount * 2.6;
+      const k = amount * 1.8;
       const n = 256;
       const curve = new Float32Array(n);
       for (let i = 0; i < n; i++) {
         const x = (i * 2) / n - 1;
-        curve[i] = k <= 0.1 ? x : ((3 + k) * x * 18 * (Math.PI / 180)) / (Math.PI + k * Math.abs(x));
+        curve[i] = k <= 0.1 ? x : ((3 + k) * x * 16 * (Math.PI / 180)) / (Math.PI + k * Math.abs(x));
       }
       return curve;
     }
 
-    function createImpulseResponse(ctx, seconds = 1.8, decay = 2.8) {
+    function createImpulseResponse(ctx, seconds = 1.35, decay = 3.2) {
       const len = ctx.sampleRate * seconds;
       const impulse = ctx.createBuffer(2, len, ctx.sampleRate);
       for (let ch = 0; ch < 2; ch++) {
@@ -596,7 +595,6 @@
         pitchNode = null;
         legacyPitchNode = null;
 
-        // Chargement AudioWorklet avec repli automatique si bloqué
         if (audioCtx.audioWorklet && window.isSecureContext) {
           try {
             const blob = new Blob([WORKLET_CODE], { type: 'application/javascript' });
@@ -635,7 +633,6 @@
 
         sourceNode = audioCtx.createMediaStreamSource(micStream);
 
-        // Filtres, netteté (présence) et formants
         noiseFilterHP = audioCtx.createBiquadFilter();
         noiseFilterHP.type = 'highpass';
 
@@ -644,22 +641,21 @@
 
         presenceFilter = audioCtx.createBiquadFilter();
         presenceFilter.type = 'peaking';
-        presenceFilter.frequency.value = 3200;
-        presenceFilter.Q.value = 1.4;
+        presenceFilter.frequency.value = 3400;
+        presenceFilter.Q.value = 1.2;
 
         toneFilter = audioCtx.createBiquadFilter();
         toneFilter.type = 'highshelf';
-        toneFilter.frequency.value = 2200;
+        toneFilter.frequency.value = 2400;
 
         formantFilter1 = audioCtx.createBiquadFilter();
         formantFilter1.type = 'peaking';
-        formantFilter1.Q.value = 2.0;
+        formantFilter1.Q.value = 1.6;
 
         formantFilter2 = audioCtx.createBiquadFilter();
         formantFilter2.type = 'peaking';
-        formantFilter2.Q.value = 1.8;
+        formantFilter2.Q.value = 1.5;
 
-        // Distorsion & Modulation en anneau
         distNode = audioCtx.createWaveShaper();
         distNode.oversample = '2x';
 
@@ -674,7 +670,6 @@
         ringModOsc.start();
         ringModGain._modDepth = modDepth;
 
-        // Compression douce + Limiteur anti-coupure/anti-écrêtage
         compNode = audioCtx.createDynamicsCompressor();
         compNode.threshold.value = -22;
         compNode.knee.value = 18;
@@ -689,19 +684,17 @@
         limiterNode.attack.value = 0.002;
         limiterNode.release.value = 0.08;
 
-        // Réverbération & Écho
         reverbNode = audioCtx.createConvolver();
-        reverbNode.buffer = createImpulseResponse(audioCtx, 1.8, 2.8);
+        reverbNode.buffer = createImpulseResponse(audioCtx, 1.35, 3.2);
         reverbGain = audioCtx.createGain();
 
         delayNode = audioCtx.createDelay(1.0);
-        delayNode.delayTime.value = 0.22;
+        delayNode.delayTime.value = 0.19;
         echoGain = audioCtx.createGain();
         echoFeedback = audioCtx.createGain();
         delayNode.connect(echoFeedback);
         echoFeedback.connect(delayNode);
 
-        // Mix Dry/Wet & Sorties
         dryGain = audioCtx.createGain();
         wetGain = audioCtx.createGain();
         masterGain = audioCtx.createGain();
@@ -712,7 +705,6 @@
         mediaDest = audioCtx.createMediaStreamDestination();
         window.voiceStudioOutputStream = mediaDest.stream;
 
-        // Chaînage
         const activePitch = pitchNode || legacyPitchNode;
         sourceNode.connect(dryGain);
         sourceNode.connect(noiseFilterHP);
@@ -742,7 +734,6 @@
         limiterNode.connect(analyser);
         limiterNode.connect(mediaDest);
 
-        // Routage vers la sortie audio (Voicemod par défaut)
         if (!monitorAudioEl) {
           monitorAudioEl = new Audio();
           monitorAudioEl.autoplay = true;
@@ -800,43 +791,43 @@
       dryGain.gain.setTargetAtTime(1 - mix, now, 0.03);
       wetGain.gain.setTargetAtTime(mix, now, 0.03);
 
-      // Pitch shifting (-16 à +16 demi-tons)
       const ratio = Math.pow(2, p.pitch / 12);
       if (pitchNode) {
         pitchNode.parameters.get('pitchRatio').setTargetAtTime(ratio, now, 0.03);
       }
 
-      // Anonymisation (décalage de formants)
+      // Formants modérés pour garder les voyelles lisibles
       const fNorm = p.formant / 100;
-      formantFilter1.frequency.setTargetAtTime(fNorm < 0 ? 480 + fNorm * 200 : 650 + fNorm * 850, now, 0.03);
-      formantFilter1.gain.setTargetAtTime(Math.abs(fNorm) * 12, now, 0.03);
-      formantFilter2.frequency.setTargetAtTime(fNorm < 0 ? 1500 + fNorm * 600 : 2100 + fNorm * 1300, now, 0.03);
-      formantFilter2.gain.setTargetAtTime(fNorm < 0 ? -Math.abs(fNorm) * 10 : Math.abs(fNorm) * 9, now, 0.03);
+      formantFilter1.frequency.setTargetAtTime(fNorm < 0 ? 520 + fNorm * 150 : 680 + fNorm * 650, now, 0.03);
+      formantFilter1.gain.setTargetAtTime(Math.abs(fNorm) * 8.5, now, 0.03);
+      formantFilter2.frequency.setTargetAtTime(fNorm < 0 ? 1650 + fNorm * 450 : 2150 + fNorm * 950, now, 0.03);
+      formantFilter2.gain.setTargetAtTime(fNorm < 0 ? -Math.abs(fNorm) * 6.5 : Math.abs(fNorm) * 6.5, now, 0.03);
 
-      // Netteté / Présence (évite l'effet étouffé)
-      const clarityBoost = ((p.clarity - 50) / 50) * 8;
+      // Netteté / Présence
+      const clarityBoost = ((p.clarity - 50) / 50) * 9;
       presenceFilter.gain.setTargetAtTime(clarityBoost, now, 0.03);
 
-      // Filtrage & tonalité
-      noiseFilterHP.frequency.setTargetAtTime(Math.max(p.hp || 80, 65 + p.noise * 1.2), now, 0.03);
-      lpFilter.frequency.setTargetAtTime(Math.max(p.lp || 16000, p.clarity > 70 ? 4200 : 1200), now, 0.03);
+      // Bande passante protectrice
+      noiseFilterHP.frequency.setTargetAtTime(Math.max(p.hp || 85, 75 + p.noise * 1.1), now, 0.03);
+      const minCutoff = p.clarity >= 65 ? 4200 : 2600;
+      lpFilter.frequency.setTargetAtTime(Math.max(p.lp || 15000, minCutoff), now, 0.03);
       toneFilter.gain.setTargetAtTime(p.tone, now, 0.03);
 
-      // Distorsion & modulation
+      // Distorsion & modulation dosées
       distNode.curve = makeDistortionCurve(p.dist);
       if (p.mod > 0.5) {
-        ringModOsc.frequency.setTargetAtTime(p.mod * 2.2, now, 0.03);
-        ringModGain._modDepth.gain.setTargetAtTime(0.75, now, 0.03);
+        ringModOsc.frequency.setTargetAtTime(p.mod * 1.8, now, 0.03);
+        ringModGain._modDepth.gain.setTargetAtTime(Math.min(0.52, (p.mod / 65) * 0.52), now, 0.03);
       } else {
         ringModGain._modDepth.gain.setTargetAtTime(0, now, 0.03);
       }
 
-      // Réverb & Écho
-      reverbGain.gain.setTargetAtTime((p.reverb / 100) * 0.95, now, 0.04);
-      echoGain.gain.setTargetAtTime((p.echo / 100) * 0.8, now, 0.04);
-      echoFeedback.gain.setTargetAtTime(Math.min(0.68, (p.echo / 100) * 0.65), now, 0.04);
+      // Garde-fou réverb / écho pour éviter la bouillie
+      const wetScale = 0.55 + (p.clarity / 100) * 0.45;
+      reverbGain.gain.setTargetAtTime((p.reverb / 100) * 0.65 * wetScale, now, 0.04);
+      echoGain.gain.setTargetAtTime((p.echo / 100) * 0.55 * wetScale, now, 0.04);
+      echoFeedback.gain.setTargetAtTime(Math.min(0.45, (p.echo / 100) * 0.45), now, 0.04);
 
-      // Volume global
       masterGain.gain.setTargetAtTime(p.gain / 100, now, 0.03);
     }
 
@@ -938,7 +929,7 @@
         btn.classList.add('btn-danger');
         dot.className = state.bypass ? 'dot bypass' : 'dot active';
         statusText.textContent = state.bypass ? 'Bypass' : 'Actif en direct';
-        footer.textContent = `Moteur actif (${audioCtx.sampleRate} Hz • ${modeLabel}) — Limiteur anti-coupure actif.`;
+        footer.textContent = `Moteur actif (${audioCtx.sampleRate} Hz • ${modeLabel}) — Presets calibrés pour l'intelligibilité.`;
       } else {
         btn.textContent = '▶ Démarrer';
         btn.classList.remove('btn-danger');
@@ -979,10 +970,10 @@
       state.selectedVoiceId = voice.id;
       state.params = {
         ...state.params,
-        pitch: voice.pitch, formant: voice.formant, clarity: voice.clarity ?? 65, mix: voice.mix ?? 100,
+        pitch: voice.pitch, formant: voice.formant, clarity: voice.clarity ?? 72, mix: voice.mix ?? 100,
         tone: voice.tone, dist: voice.dist, mod: voice.mod,
         reverb: voice.reverb, echo: voice.echo,
-        hp: voice.hp ?? 80, lp: voice.lp ?? 16000
+        hp: voice.hp ?? 90, lp: voice.lp ?? 12000
       };
       document.getElementById('activeVoiceBadge').textContent = voice.name;
       syncSlidersFromParams();
@@ -1174,7 +1165,6 @@
       });
     }
 
-    // Démarrage
     loadState();
     syncSlidersFromParams();
     updateCounts();
